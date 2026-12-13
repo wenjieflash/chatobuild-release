@@ -12,6 +12,7 @@
     "PROJECT.yaml",
     "README.md",
     "fixtures",
+    "gates.lock.yaml",
     "grid.yaml",
     "index.js",
     "schema",
@@ -29,10 +30,12 @@
     "oss": "node scripts/check-oss.mjs",
     "release": "node scripts/check-release.mjs",
     "stage": "node scripts/render-stage.mjs",
-    "audit": "node scripts/check-bootstrap.mjs && node scripts/check-grid.mjs && node scripts/check-oss.mjs && node scripts/check-release.mjs && node scripts/render-stage.mjs --check && node scripts/run-fixtures.mjs",
+    "audit": "node scripts/check-bootstrap.mjs && node scripts/check-grid.mjs && node scripts/check-oss.mjs && node scripts/check-release.mjs && node scripts/render-stage.mjs --check && node scripts/run-fixtures.mjs && node scripts/check-gates.mjs --tamper-test",
     "publish": "node scripts/publish.mjs",
     "manifest": "node scripts/make-manifest.mjs",
-    "fixtures": "node scripts/run-fixtures.mjs"
+    "fixtures": "node scripts/run-fixtures.mjs",
+    "gates:lock": "node scripts/make-gates-lock.mjs",
+    "gates:check": "node scripts/check-gates.mjs --tamper-test"
   },
   "description": "Chatobuild release spec: what qualifies for open source, where it ships, and no self-exemptions.",
   "license": "MIT"

@@ -221,6 +221,14 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G1-3
+    at: "2026-12-13"
+    evidence: >-
+      gates.lock.yaml（12 个门脚本 sha256）+ scripts/check-gates.mjs；audit 链入 --tamper-test。
+      锁文件不在被哈希集合内，故可覆盖包括验证器在内的全部门（无自指矛盾）。
+      三条判据：哈希不符 / 未登记的门（后门）/ 空集。
+      变异已验证：改 check-oss.mjs 一个字节 → 哈希不符；塞入 check-backdoor.mjs → 未登记；
+      内置 --tamper-test 翻转字节自证非空转。
   - id: G1-2
     at: "2026-12-13"
     evidence: >-
