@@ -221,6 +221,14 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G2-1
+    at: "2026-12-13"
+    evidence: >-
+      OS9「契约声明的每一项都必须在实现中存在」：provides[].contract / package.json#exports /
+      distribution 三处声明的文件逐一验存在性（本块 10 项全通过）。
+      fail-block 用「声明 schema/ghost.json 但文件不存在」精准触发，只报 OS9 不牵连 OS1。
+      教训：一个变异必须只触发一个失败，否则 fixture 失去诊断力（首次变异删掉唯一契约文件，
+      OS1 与 OS9 同时红，已改为更小的变异）。
   - id: G1-4
     at: "2026-12-13"
     evidence: >-
