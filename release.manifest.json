@@ -2,11 +2,11 @@
   "apiVersion": "chatobuild-law/v1",
   "kind": "ReleaseManifest",
   "block": "chatobuild-release",
-  "version": "0.4.3",
-  "tag": "v0.4.3",
+  "version": "0.4.4",
+  "tag": "v0.4.4",
   "tarball": {
-    "name": "dsh-release-0.4.3.tar.gz",
-    "sha256": "fea0ebd07959f611a754c7a145b57ed18dabd23ee5841c687963f9612c7e9e36"
+    "name": "dsh-release-0.4.4.tar.gz",
+    "sha256": "6923939ceda332af502cedc3d8b0dc67a5f89c02c2df5d2a603d0b2293ae42a5"
   },
   "files": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8f164266b092e30a388c72ac5ee870f422974247dcab4f8d6e6d26db45e47353"
+      "sha256": "c562924ceeca799ca83de8bd5b1d2af4fe24b6b19465f0c96a6c6f86fe725187"
     },
     {
       "path": "cordis.patch.yml",
@@ -31,11 +31,11 @@
     },
     {
       "path": "docs/SELF-ASSAY.md",
-      "sha256": "51c1a53bc448fd960220680b86b4057e72c96948e8c7b795e029fb63ac95a827"
+      "sha256": "b718320129a8113a39652a123560132c3502f384ccbd55f929e7094aee0407d5"
     },
     {
       "path": "fixtures/expectations.yaml",
-      "sha256": "9ea10507c4f56b75076533008344746e95ac1563aaee9e5f7300bc8bf1990f79"
+      "sha256": "84a562dcbd7e97a0c1fa020c7408d0b02779b76e61d9556b6d4a8d5031089bf1"
     },
     {
       "path": "fixtures/fail-authority/CHANGELOG.md",
@@ -142,6 +142,46 @@
       "sha256": "86c12d82075bf2592a497bb7d975033150edabe461204063ac2c51abd724ca45"
     },
     {
+      "path": "fixtures/fail-review/CHANGELOG.md",
+      "sha256": "5fda9569255eb9c4c2277d5eb269abbceafdf1669a97f09b3a8bf8d151aa03ec"
+    },
+    {
+      "path": "fixtures/fail-review/cordis.patch.yml",
+      "sha256": "ebe43629e99bf53668bae9eae5b87c99467c304fc5309a131d0771fa22b98962"
+    },
+    {
+      "path": "fixtures/fail-review/index.js",
+      "sha256": "fbbdddd4cb89d77e92ea5eab9e885f203a53e3af855a00f2291330369255ee53"
+    },
+    {
+      "path": "fixtures/fail-review/LICENSE",
+      "sha256": "e24b50ff29bf7b0dbbe7fdd3a958c867a8cd921fcfe76e56900416e0e58a7608"
+    },
+    {
+      "path": "fixtures/fail-review/package.json",
+      "sha256": "4f9d08535b6815ca20938247cfd47a4e7ccb58b5c4379cba188d2f0bc89e9a67"
+    },
+    {
+      "path": "fixtures/fail-review/PROJECT.yaml",
+      "sha256": "653802233735acfaf932715ec786776e5e6676dc2b770af5c171c90783a783e1"
+    },
+    {
+      "path": "fixtures/fail-review/README.md",
+      "sha256": "e26097eb423ea1a925984704a5d179953b3b4aab3b1b80dfd17e0f794486c667"
+    },
+    {
+      "path": "fixtures/fail-review/release.manifest.json",
+      "sha256": "3fa3545f35d52e95cf3c87f1ff27fa6301293e0d9fe86faaa1f87bfe65802867"
+    },
+    {
+      "path": "fixtures/fail-review/schema/c1.json",
+      "sha256": "235d36ca6e1dfa6debcb1f17db8c6d75823e7e7f92108520ab5169c51b19ae71"
+    },
+    {
+      "path": "fixtures/fail-review/skill/skill.yaml",
+      "sha256": "86c12d82075bf2592a497bb7d975033150edabe461204063ac2c51abd724ca45"
+    },
+    {
       "path": "fixtures/fail-version/CHANGELOG.md",
       "sha256": "5fda9569255eb9c4c2277d5eb269abbceafdf1669a97f09b3a8bf8d151aa03ec"
     },
@@ -219,7 +259,7 @@
     },
     {
       "path": "gates.lock.yaml",
-      "sha256": "51e474f1d6d23af44b50341825d3409bcc9aa2b731717af91cb8081ad7487360"
+      "sha256": "31649cabd8b8bdc598944124d4d7eab2a3a25ad51d2e1b36ffeba83fc6946a3d"
     },
     {
       "path": "index.js",
@@ -231,11 +271,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "da580c33218d94269a148e639ed0913da90df87832966451b56dd9a4bb01df47"
+      "sha256": "a48e199e1ad957601f70114df63a174ba2e386b1946e006a11f3a1672d2d99aa"
     },
     {
       "path": "PROJECT.yaml",
-      "sha256": "9e064475eb5a0cef8abedd7d3f2037fdbd67345c744a8eefc5b3f9ab85277cf5"
+      "sha256": "0e074ddf48cae33242cdc29df92beae54566307a6ea9974cf63a39ec97ccc8d2"
     },
     {
       "path": "README.md",
@@ -243,7 +283,7 @@
     },
     {
       "path": "release.manifest.json",
-      "sha256": "25cb7490400096f1bcb06a570314326f935348d965210612d58776b8c53e9eae"
+      "sha256": "e408b0158f759197d4d0c47b3aa69f707a1ea56b91a0825d28e38dde170d5d5f"
     },
     {
       "path": "schema/release.manifest.v1.json",
@@ -271,7 +311,7 @@
     },
     {
       "path": "scripts/check-version.mjs",
-      "sha256": "f7c98d9d0cd49372de0dd63ec4df004c75d9391cb64d8f3b60bce9fef8f9e999"
+      "sha256": "f2696f96912211217c91e77c9ac2eb5858c0ed403e6d961b05431810a03f6d03"
     },
     {
       "path": "scripts/lib/law-version.mjs",
@@ -311,7 +351,7 @@
     },
     {
       "path": "skill/skill.yaml",
-      "sha256": "3be3a09124095f8513fe3b02e9147c7c630797a2838bdf66d3aaa5a848903d91"
+      "sha256": "682515af8d606bf9734cdcbf090d2a62f4695e25e6960198e81c9db6d3a00ff7"
     }
   ],
   "channels": [
@@ -319,8 +359,8 @@
       "id": "github-wenjieflash",
       "role": "primary",
       "url": "git@github.com:wenjieflash/chatobuild-release.git",
-      "tag": "v0.4.3",
-      "tarballSha256": "fea0ebd07959f611a754c7a145b57ed18dabd23ee5841c687963f9612c7e9e36",
+      "tag": "v0.4.4",
+      "tarballSha256": "6923939ceda332af502cedc3d8b0dc67a5f89c02c2df5d2a603d0b2293ae42a5",
       "verified": false
     }
   ],
@@ -328,7 +368,7 @@
   "lawIdentity": {
     "law": "0.2.0",
     "rules": "27be8125e129",
-    "gates": "a38b30a16530",
+    "gates": "eb1f697d499f",
     "ruleCount": 0,
     "executorCount": 14
   }
