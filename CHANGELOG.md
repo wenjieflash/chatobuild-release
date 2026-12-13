@@ -2,6 +2,33 @@
 
 > 版本 0.x：**未承诺兼容（no compatibility guarantee）**。
 
+## [0.4.0] - 2026-12-13
+
+### 执法归执法：法条与网格迁出
+
+本块不再持有任何规则文本。OS/CH/BOOT/GATE 法条、49 格网格、阶段作战图已迁至
+`chatobuild-law`（立法块）。本块只剩判定器——它执行 law 给的规则，不再自己定标准。
+
+### 新增：主体与授权检查器（落实 L2-01 S13–S16）
+
+`scripts/check-authority.mjs`：
+
+| 条款 | 检查什么 |
+|---|---|
+| S13 | 授权记录的 basisRef 可解析，且必须锚到宪法层（A/P/C1） |
+| S14 | reconfirmedAt 不超过 12 个月 |
+| S15 | 已发布块必须有 spokesperson，且必须是人 |
+| S16 | 已发布块须在有效期内有新版本，或显式 EOL（含四要素）——沉默不构成撤回 |
+
+### 连带修复
+
+- `law-version` 容忍无 `statutes/` 目录（判定块不再持有法条）
+- `run-audit` 去掉已迁出的两步，新增 AUTH 步
+- fixture 运行器支持 `allowSkip`：未声明的 SKIP 仍判失败（OS8）
+- 新增样本块 `fail-authority`（已发布但无发言人 + basisRef 不可解析）
+
+fixtures 由 12 项增至 16 项，全绿。verdict: PASS
+
 ## [0.3.2] - 2026-12-13
 
 ### 变更

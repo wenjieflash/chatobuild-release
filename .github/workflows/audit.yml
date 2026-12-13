@@ -29,6 +29,9 @@ jobs:
       - name: golden fixtures（门的判定 vs 预期）
         run: node scripts/run-fixtures.mjs
 
+      - name: 主体与授权（S13–S16）
+        run: node scripts/check-authority.mjs
+
       - name: 门锁（防篡改）
         run: node scripts/check-gates.mjs --tamper-test
 

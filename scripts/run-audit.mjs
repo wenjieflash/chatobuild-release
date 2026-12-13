@@ -22,6 +22,7 @@ export const STEPS = [
   { id: "CH", script: "check-release.mjs", args: [], label: "发布渠道" },
   { id: "FIXTURE", script: "run-fixtures.mjs", args: [], label: "门自身的测试" },
   { id: "GATE", script: "check-gates.mjs", args: ["--tamper-test"], label: "门锁与篡改" },
+  { id: "AUTH", script: "check-authority.mjs", args: [], label: "主体与授权" },
 ];
 
 export function runAll({ cwd = ROOT } = {}) {

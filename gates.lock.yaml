@@ -3,6 +3,7 @@ kind: GatesLock
 version: 1
 note: 门脚本的 sha256 清单。改动任何门后运行 npm run gates:lock 重新生成；未重新生成则 audit 会红。
 entries:
+  - { path: scripts/check-authority.mjs, sha256: 20debe8825ba623393ec1efe014e183f62b99043a69f03aa5b82f8aef42e69bf }
   - { path: scripts/check-bootstrap.mjs, sha256: a730f01826f71f25332151f33514e4222a528403bbb92755cbefa58d3aefefa6 }
   - { path: scripts/check-gates.mjs, sha256: 757b43551e17a2a387b2a785ce3b09c3464316924b886529dea34940fc104e40 }
   - { path: scripts/check-oss.mjs, sha256: 0fb7cf262c1c1da977f26a1ba3c9c13e14a617fc76924806db0b474cd64871c9 }
@@ -13,5 +14,5 @@ entries:
   - { path: scripts/make-manifest.mjs, sha256: 6f51ab648a5b78a3072ea1baa6d9f1d90f146365b5d62e04d3ddeff237caf971 }
   - { path: scripts/make-self-assay.mjs, sha256: c68facf889b276e2214d7a1d1ee79c9cd083d6b48000a9e4822d532e4aaa60e7 }
   - { path: scripts/publish.mjs, sha256: e39d07aa79120ff9a3d13205cb0023ef8b5e45e2e55e4a6ca21fe0ef3bfa3dce }
-  - { path: scripts/run-audit.mjs, sha256: 8996d17454993fcdb59c8c7499443428c95b2eb4637ee933b21fc3d2bb5688da }
-  - { path: scripts/run-fixtures.mjs, sha256: e31f9dff59e40dc418f7c42c8cdb6f7f1eb178c1d116ee0be8ee4bc002873b57 }
+  - { path: scripts/run-audit.mjs, sha256: c3dbda2a1114b858b62d8092d6bf986f6572a03641cda818a3f365823fc4f117 }
+  - { path: scripts/run-fixtures.mjs, sha256: ad94e0c9251045a43758e9cbd7339b4371320612d06c7650dcc1f48c76559049 }

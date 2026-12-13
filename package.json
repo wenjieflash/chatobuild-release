@@ -1,6 +1,6 @@
 {
   "name": "@chatobuild/dsh-release",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -28,13 +28,14 @@
     "check": "node scripts/check-bootstrap.mjs",
     "oss": "node scripts/check-oss.mjs",
     "release": "node scripts/check-release.mjs",
-    "audit": "node scripts/run-audit.mjs",
+    "audit": "node scripts/run-audit.mjs && node scripts/check-authority.mjs",
     "publish": "node scripts/publish.mjs",
     "manifest": "node scripts/make-manifest.mjs",
     "fixtures": "node scripts/run-fixtures.mjs",
     "gates:lock": "node scripts/make-gates-lock.mjs",
     "gates:check": "node scripts/check-gates.mjs --tamper-test",
-    "selfcheck": "node scripts/make-self-assay.mjs"
+    "selfcheck": "node scripts/make-self-assay.mjs",
+    "authority": "node scripts/check-authority.mjs"
   },
   "description": "Chatobuild release spec: what qualifies for open source, where it ships, and no self-exemptions.",
   "license": "MIT"

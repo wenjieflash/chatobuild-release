@@ -52,7 +52,10 @@ for (const fx of spec.fixtures) {
     if (want === "pass") {
       const unexpected = fails;
       if (unexpected.length) problems.push(`期望全绿，实际失败：${unexpected.join(", ")}`);
-      if (skips.length) problems.push(`期望全绿，实际 SKIP：${skips.join(", ")}`);
+      // SKIP 必须显式声明（allowSkip），否则视为异常——未验证不能冒充通过（OS8）
+      const allowed = new Set(exp.allowSkip ?? []);
+      const extraSkips = skips.filter((x) => !allowed.has(x));
+      if (extraSkips.length) problems.push(`未声明的 SKIP：${extraSkips.join(", ")}（如需允许，写入 allowSkip）`);
       for (const id of exp.ids ?? []) if (!actual[id]) problems.push(`缺少检查项 ${id}（门没输出这一项）`);
     } else if (want === "pass-with-skip") {
       if (fails.length) problems.push(`期望仅 SKIP，实际失败：${fails.join(", ")}`);
