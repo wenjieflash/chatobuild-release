@@ -2,6 +2,28 @@
 
 > 版本 0.x：**未承诺兼容（no compatibility guarantee）**。
 
+## [0.2.0] - 2026-12-13
+
+### 新增
+
+- 段二 8 条规则补齐（OS9 契约↔实现 · OS10 契约预算 · OS11 未验证项展示 · OS12 环境矩阵时效 · OS13 文档↔实现 · OS14 EOL · OS15 干净卸载 · OS16 依赖策略）
+- 门可信律 `release.gates`（GATE-LOCK / GATE-CI / GATE-FIXTURE）
+- 一条命令审计 `npm run audit`：首行法规身份、每步 PASS/FAIL+计数、末行单一 VERDICT
+- golden fixtures（pass/fail 样本块 + 预期比对 + 变异自检）
+- 门锁 `gates.lock.yaml` + 篡改自检
+- `docs/SELF-ASSAY.md`：固定点自证（明确不是批准）
+- `docs/EXTERNAL-REVIEW.md`：外部复核记录 + 发布批准声明
+
+### 变更
+
+- `openSourceStatus`: `not-yet` → `published`（经外部复核、由所有者批准）
+- 合规网格：49 格 pending 归零，适用格覆盖 22/22 = 100%
+
+### 首次发布的说明
+
+- v0.1.0 的 tag 树不含清单工具，签出后无法自证；tag 已公开故不移动，改由 v0.1.1 承接
+- 清单在 tag 之后生成并作为发布记录，避免「清单哈希包含自己」的自指
+
 ## [0.1.0] - 2026-12-13
 
 ### 新增

@@ -1,7 +1,7 @@
 apiVersion: chatobuild/block/v1
 kind: Block
 id: chatobuild-release
-version: 0.1.0
+version: 0.2.0
 layer: L2D-发布
 scope: any-project
 owner: wenjie
@@ -12,7 +12,7 @@ eol: []
 contractBudget: 12          # A1·Q7：对外契约数量预算，新增契约须显式调整
 driver: release            # 独立变更驱动力：交付/托管实践
 maturity: L0-runnable-locally
-openSourceStatus: not-yet   # 发布决定由人给出（OS0）
+openSourceStatus: published  # 2026-12-13 经外部复核后由所有者批准（OS0 / BOOT-2）
 environment:
   lastVerified: "2026-12-13"
   validDays: 180
