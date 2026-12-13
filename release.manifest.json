@@ -2,16 +2,16 @@
   "apiVersion": "chatobuild-law/v1",
   "kind": "ReleaseManifest",
   "block": "chatobuild-release",
-  "version": "0.4.5",
-  "tag": "v0.4.5",
+  "version": "0.5.0",
+  "tag": "v0.5.0",
   "tarball": {
-    "name": "dsh-release-0.4.5.tar.gz",
-    "sha256": "28d286c4be6abebd66bba89aa76bfc90360f69e6ffd6d77a3cb870a05c655507"
+    "name": "dsh-release-0.5.0.tar.gz",
+    "sha256": "c29a6be67876df4f6e4ae322c01c3f1f70220eb8a1d77d125e8e35e1b895bd04"
   },
   "files": [
     {
       "path": ".github/workflows/audit.yml",
-      "sha256": "179f5032c9358d2d87575af2542f2527dfc7d04decfa88ca7a4bf57ae75a5ad8"
+      "sha256": "7da74d0346d05896cda5c947268939f6a85a0416febf63c2b5cb225e8c8f8f06"
     },
     {
       "path": ".gitignore",
@@ -19,7 +19,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b5fd77212ad13d3d1c30fa96867b3f4e08268c084e6bfd20f6174da7a99795d0"
+      "sha256": "3414ed807f7cbd0dd6e469a1b8ea3d72bc117a9fea2d035a4d5a852677c6d122"
     },
     {
       "path": "cordis.patch.yml",
@@ -27,15 +27,15 @@
     },
     {
       "path": "docs/EXTERNAL-REVIEW.md",
-      "sha256": "429f2b987a99768fc0f9d92a813c216e8b1df68f82274f52dc32836fbc0e6bdb"
+      "sha256": "ad2e4c87443669e2f304cc7b4b5326daa7e86811810e86d2018b531bb4a94fe7"
     },
     {
       "path": "docs/SELF-ASSAY.md",
-      "sha256": "773aeca4466fa8f6c4c556d9830739bc0ddd49a388167cee1d389cbaecd22e09"
+      "sha256": "f3c879f40ac4bb680df3656ed6e283719f51a7809b8f1b0a5e02a237d39b4df8"
     },
     {
       "path": "fixtures/expectations.yaml",
-      "sha256": "84a562dcbd7e97a0c1fa020c7408d0b02779b76e61d9556b6d4a8d5031089bf1"
+      "sha256": "4a95eac3a88be6ec4de8bc0738cf6fb397df0c65db31c0fca23d2cd0d267a658"
     },
     {
       "path": "fixtures/fail-authority/CHANGELOG.md",
@@ -259,7 +259,7 @@
     },
     {
       "path": "gates.lock.yaml",
-      "sha256": "d12a4efbf1fd145bf67646203a36a95521f8460dc6197a764801ca81e0934e97"
+      "sha256": "ed73870521758a6db86af4f81f85901a5ba74befc3c40509806a2caa8a9446af"
     },
     {
       "path": "index.js",
@@ -271,11 +271,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "ebc3978cbd6aae5e6028a6cb35b2cdb61025c1916cb5f72f59b53646c6d7a8f6"
+      "sha256": "7c9768b25439a508a7321ba7d4192247f53a602c944b860aacd923c9431daa49"
     },
     {
       "path": "PROJECT.yaml",
-      "sha256": "fa8a811617cfb164c54e8b0a3e54e1b8d1736afceab8d4a9563464d4a79265aa"
+      "sha256": "1a7be50922f24bae5a4d38bbccbb71bc07677c74235d4a7b7df1771ba1a132d0"
     },
     {
       "path": "README.md",
@@ -283,7 +283,7 @@
     },
     {
       "path": "release.manifest.json",
-      "sha256": "05d90ee2f6a65745e7293491e63058b041d76c9e575a1fcfc1cf5e7ad23b5a9c"
+      "sha256": "b924b92d9b5de5041a94c45303da0a380094c31046e9ee570095391ae969035c"
     },
     {
       "path": "schema/release.manifest.v1.json",
@@ -296,6 +296,10 @@
     {
       "path": "scripts/check-bootstrap.mjs",
       "sha256": "a730f01826f71f25332151f33514e4222a528403bbb92755cbefa58d3aefefa6"
+    },
+    {
+      "path": "scripts/check-compat.mjs",
+      "sha256": "33dd48684d07c050672cddd5d20239f9cc488ab29f010fdc041adab2b1ab9cd6"
     },
     {
       "path": "scripts/check-gates.mjs",
@@ -339,7 +343,7 @@
     },
     {
       "path": "scripts/run-audit.mjs",
-      "sha256": "e58ec70af57707fa08d073ffcece3f872d35d89bddcc8a6089e28514f62b97dd"
+      "sha256": "609d5347f13f9662fba4c385b7ca5b6dc411393ab700321cd9ccaafb1740bac5"
     },
     {
       "path": "scripts/run-fixtures.mjs",
@@ -351,7 +355,7 @@
     },
     {
       "path": "skill/skill.yaml",
-      "sha256": "e52d2234d172680cba1fd9efc095161ee7c94ee9513aeedc7db60b9e6ffb1b0d"
+      "sha256": "03d8fa2dea1978d77adb1db08182d3303e178556fac6a663cf9e5b89e274f868"
     }
   ],
   "channels": [
@@ -359,8 +363,8 @@
       "id": "github-wenjieflash",
       "role": "primary",
       "url": "git@github.com:wenjieflash/chatobuild-release.git",
-      "tag": "v0.4.5",
-      "tarballSha256": "28d286c4be6abebd66bba89aa76bfc90360f69e6ffd6d77a3cb870a05c655507",
+      "tag": "v0.5.0",
+      "tarballSha256": "c29a6be67876df4f6e4ae322c01c3f1f70220eb8a1d77d125e8e35e1b895bd04",
       "verified": false
     }
   ],
@@ -368,8 +372,8 @@
   "lawIdentity": {
     "law": "0.2.0",
     "rules": "27be8125e129",
-    "gates": "69221a3b034d",
+    "gates": "4c5b992f2135",
     "ruleCount": 0,
-    "executorCount": 14
+    "executorCount": 15
   }
 }
