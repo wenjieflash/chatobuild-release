@@ -24,6 +24,7 @@ export const STEPS = [
   { id: "GATE", script: "check-gates.mjs", args: ["--tamper-test"], label: "门锁与篡改" },
   { id: "AUTH", script: "check-authority.mjs", args: [], label: "主体与授权" },
   { id: "COMPAT", script: "check-compat.mjs", args: [], label: "契约级兼容（V5）" },
+  { id: "COVERAGE", script: "check-coverage.mjs", args: ["--self-test"], label: "判据覆盖（JD8）" },
   { id: "VERSION", script: "check-version.mjs", args: [], label: "版本递增（V1）" },
 ];
 
