@@ -10,6 +10,7 @@ maturity: L1-independently-installable
 openSourceStatus: not-yet
 provides:
   - { id: c1, contract: schema/c1.json, kind: schema }
+  - { id: ghost, contract: schema/ghost.json, kind: schema }
 requires: []
 distribution: { packageName: "@chatobuild/dsh-fixture", packageJson: package.json, cordisPatch: cordis.patch.yml, skillManifest: skill/skill.yaml, permissions: [fs.read] }
 publish:

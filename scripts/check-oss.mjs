@@ -140,6 +140,23 @@ t("OS7", "依赖有界且全公开（A7）", () => {
   return Object.keys(deps).length === 0 ? "零依赖" : `${Object.keys(deps).length} 个公开依赖`;
 });
 
+t("OS9", "契约声明的每一项都在实现中存在（A1）", () => {
+  const declared = [];
+  for (const p of project.provides ?? []) if (p.contract) declared.push(p.contract);
+  const ex = pkg.exports ?? {};
+  for (const v of Object.values(ex)) {
+    if (typeof v === "string") declared.push(v);
+    else if (v && typeof v === "object") for (const vv of Object.values(v)) if (typeof vv === "string") declared.push(vv);
+  }
+  const dist = project.distribution ?? {};
+  for (const k of ["packageJson", "cordisPatch", "skillManifest"]) if (dist[k]) declared.push(dist[k]);
+  const uniq = [...new Set(declared)];
+  assert(uniq.length > 0, "无任何对外契约声明：无法证明实现了承诺");
+  const missing = uniq.filter((p) => !has(p));
+  assert(missing.length === 0, `契约声明的文件不存在：${missing.join(", ")}`);
+  return `${uniq.length} 项契约全部存在`;
+});
+
 const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
 for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);

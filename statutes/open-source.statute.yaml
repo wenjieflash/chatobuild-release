@@ -51,3 +51,7 @@ rules:
     statement: 无可检对象时不得报"通过"。空集通过等于静默通过（C1），必须报"不适用"或"失败"。
     covers: [C1]
     testable: 若某个检查在发售物为空、或块清单缺失时仍返回 PASS → 违规。
+  - id: OS9
+    statement: 契约声明的每一项都必须在实现中存在；契约里写了、实现里没有，等于对使用者撒谎。
+    covers: [A1]
+    testable: PROJECT.yaml#provides[].contract、package.json#exports、distribution 声明的清单文件逐一检查存在性；缺一即拒并指名。
