@@ -20,6 +20,25 @@
 那不是缺陷——该文件本就不由本解析器读。范围收紧为块根 / statutes / corpus / fixtures / stages，
 并跳过 lock 与 CI 工作流文件。
 
+### 修复：三条判据把「我们的惯例」当成了「通用要求」
+
+对 handoff 实测暴露：
+
+- **OS3** 只认 `scripts.check`，而项目用 `test` / `quality` 同样做到「外部能自己判定」
+  → 接受 check/test/verify/quality 任一
+- **OS13** 只认 `npm run X` 与 `node scripts/Y.mjs`，而项目用 `pnpm` / `python3` / 任意 node 路径
+  → 识别 npm/pnpm/yarn/bun run、任意 `*.mjs`、`*.py`
+- **OS16** 只认 `PROJECT.yaml#depsPolicy`，而 `engines` + `SECURITY.md` 同样表达了依赖下界与安全政策
+  → 接受替代载体
+
+### 修复：OS6 判据从「任何 /Users/」改为「本机真实家目录」
+
+旧判据把 12 处全部报为泄漏，实际只有 6 处是真的；其余是
+检测器自身的正则（自指）、脱敏测试的虚构夹具（`/Users/alice`）、文档里的反例与占位符。
+
+现按 `homedir()` 判硬失败；其他用户路径只作「提示」不计失败（无法机械区分夹具与泄漏，
+故不冒充判定）。
+
 ### 新增：分级汇总
 
 输出改为 `开源就绪 X/16` + `通用 a/8 · 契约 b/4 · 清单 c/4`，

@@ -10,6 +10,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { homedir } from "node:os";
 import { parse as parseYaml } from "./lib/yaml-lite.mjs";
 import { versionLine } from "./lib/law-version.mjs";
 
@@ -80,8 +81,17 @@ const shipped = (() => {
   const NOISE = /(^|[\/])(node_modules|coverage|dist|build|out|reports|\.handoff|\.next|\.cache)([\/]|$)/;
   return files.filter((f) => !NOISE.test(relative(TARGET, f)));
 })();
+// ── 绝对路径判据：本机真实家目录，而不是任何 /Users/ 前缀 ────────────────
+// 实测教训（对 chatobuild-handoff）：旧判据（任何 /Users/）报了 12 处，
+// 其中只有 6 处是真泄漏；其余是：
+//   · 检测器自身的正则（/\/Users\//）—— 自指
+//   · 脱敏测试的虚构夹具（/Users/alice/…）
+//   · 文档里作为反例的 grep 命令与占位符（/Users/|/home/、/Users/...）
+// 判据改为「本机真实家目录」后，上述三类自然不再命中。
 // 检测器不得匹配自身：拼接构造，避免字面量出现在源码里
-const HOME_MARK = "/" + "Users" + "/";
+const HOME_MARK = "/" + homedir().split("/").slice(1).join("/");
+const GENERIC_USER_PATH = /(?:\/Users\/|\/home\/)([A-Za-z0-9._-]+)/g;
+const PLACEHOLDER = new Set(["alice", "bob", "you", "user", "example", "someone", "name", "username", "...", "…", "x", "xxx"]);
 
 t("OS1", "有公开契约与版本号", () => {
   assert(/^\d+\.\d+\.\d+$/.test(pkg.version ?? ""), `version 不是 semver：${pkg.version}`);
@@ -105,8 +115,9 @@ t("OS2", "环境矩阵已声明且未验证项非空（A2）", () => {
 });
 
 t("OS3", "自检命令可复现（A3）", () => {
-  const cmd = pkg.scripts?.check;
-  assert(cmd, "package.json scripts.check 缺失：外部无法自己判定");
+  // 载体不唯一：check / test / verify / quality 任一都算「外部能自己判定」
+  const cmd = pkg.scripts?.check ?? pkg.scripts?.test ?? pkg.scripts?.verify ?? pkg.scripts?.quality;
+  assert(cmd, "package.json 缺可复现的验证入口（check/test/verify/quality 任一）：外部无法自己判定");
   execFileSync("sh", ["-c", cmd], { cwd: TARGET, stdio: "pipe", timeout: 120000 });
   return cmd;
 });
@@ -135,7 +146,17 @@ t("OS6", "不伤害使用者（A6）", () => {
   assert(shipped.length > 0, "发售物为空：无对象可检，不得报通过（OS8）");
   const secretish = shipped.filter((f) => /\.env$|\.pem$|id_rsa|credentials/i.test(f) && !/example|sample/i.test(f)).map((f) => relative(TARGET, f));
   assert(secretish.length === 0, `疑似密钥文件：${secretish.join(", ")}`);
-  const leaky = shipped.filter((f) => /\.(mjs|js|json|yaml|yml|md)$/.test(f)).filter((f) => readFileSync(f, "utf8").includes(HOME_MARK));
+  const textShipped = shipped.filter((f) => /\.(mjs|js|cjs|ts|json|yaml|yml|md|txt)$/.test(f));
+  const leaky = textShipped.filter((f) => readFileSync(f, "utf8").includes(HOME_MARK));
+  // 其他用户的路径：可能是夹具或反例，只提示不计失败（无法机械区分，故不冒充判定）
+  const suspicious = [];
+  for (const f of textShipped) {
+    if (leaky.includes(f)) continue;
+    const txt = readFileSync(f, "utf8");
+    for (const m of txt.matchAll(GENERIC_USER_PATH)) {
+      if (!PLACEHOLDER.has(m[1])) { suspicious.push(`${relative(TARGET, f)}（${m[1]}）`); break; }
+    }
+  }
   assert(leaky.length === 0, `含本地绝对路径：${leaky.map((f) => relative(TARGET, f)).join(", ")}`);
   const skillYaml = has("skill/skill.yaml") ? parseYaml(read("skill/skill.yaml")) : null;
   if (skillYaml) {
@@ -145,7 +166,8 @@ t("OS6", "不伤害使用者（A6）", () => {
       assert(perms.every((p) => p === "fs.read"), `法规块只允许 fs.read，实际：${perms.join(", ")}`);
     }
   }
-  return `发售物 ${shipped.length} 个 · 无密钥 · 无绝对路径 · 权限最小`;
+  const base = `发售物 ${shipped.length} 个 · 无密钥 · 无本机路径 · 权限最小`;
+  return suspicious.length ? `${base} · 提示 ${suspicious.length} 处他人路径（夹具/反例可能，须人工确认）：${suspicious.slice(0, 3).join(", ")}` : base;
 });
 
 t("OS7", "依赖有界且全公开（A7）", () => {
@@ -225,8 +247,10 @@ t("OS12", "环境矩阵未过期（A2）", () => {
 
 function readmeCommands() {
   const cmds = [];
-  for (const m of readme.matchAll(/npm run\s+([a-z0-9:_-]+)/gi)) cmds.push({ kind: "npm", name: m[1] });
-  for (const m of readme.matchAll(/node\s+(scripts\/[\w./-]+\.mjs)/gi)) cmds.push({ kind: "node", path: m[1] });
+  // 不把「我们的惯例」当通用要求：pnpm/yarn/bun run、任意 node 路径、python 脚本同样可识别
+  for (const m of readme.matchAll(/(?:npm|pnpm|yarn|bun) run\s+([a-z0-9:_.-]+)/gi)) cmds.push({ kind: "npm", name: m[1] });
+  for (const m of readme.matchAll(/node\s+([\w./-]+\.mjs)/gi)) cmds.push({ kind: "node", path: m[1] });
+  for (const m of readme.matchAll(/python3?\s+([\w./-]+\.py)/gi)) cmds.push({ kind: "python", path: m[1] });
   return cmds;
 }
 
@@ -237,6 +261,7 @@ t("OS13", "README 命令与实现一致（A4）", () => {
   for (const c of cmds) {
     if (c.kind === "npm" && !(pkg.scripts ?? {})[c.name]) bad.push(`npm run ${c.name}（package.json 无此脚本）`);
     if (c.kind === "node" && !has(c.path)) bad.push(`node ${c.path}（文件不存在）`);
+    if (c.kind === "python" && !has(c.path)) bad.push(`python ${c.path}（文件不存在）`);
   }
   assert(bad.length === 0, `README 命令与实现不一致：${bad.join("; ")}`);
   return `${cmds.length} 条命令均可解析`;
@@ -271,7 +296,14 @@ t("OS15", "可干净卸载/回滚（A6）", () => {
 
 t("OS16", "依赖有下界与安全策略（A7）", () => {
   const policy = project.depsPolicy;
-  assert(policy, "PROJECT.yaml 未声明 depsPolicy：依赖安全策略无从判定");
+  if (!policy) {
+    // 载体不唯一：engines 给出依赖下界，SECURITY.md 给出安全政策
+    const secDoc = ["SECURITY.md", "SECURITY", "docs/SECURITY.md"].find((f) => has(f));
+    if (pkg.engines && secDoc) {
+      return `依赖下界 ${JSON.stringify(pkg.engines)} · 安全政策见 ${secDoc}（替代载体，未用 PROJECT.yaml）`;
+    }
+  }
+  assert(policy, "PROJECT.yaml 未声明 depsPolicy，且无 engines + 安全政策文档：依赖安全策略无从判定");
   const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
   const names = Object.keys(deps);
   if (names.length === 0) {
