@@ -19,6 +19,8 @@
 
 ## 已发生的关键事实（不是任务，是事实）
 
+- **2026-12-13 · release 块首次发布 v0.1.0（GitHub）**
+  - tag v0.1.0 已推送；清单 tarball e43714e074a8… + 26 文件 sha256； 发布门 6/6（CH0/CH1/CH2/CH5 由 N/A 转为真实通过）； 干净 clone（/tmp/rel-verify）独立跑通：bootstrap PASS · grid 完整 · oss 7/7 · release 6/6
 - **2026-12-13 · 首次发布 v0.1.1（GitHub）**
   - tag v0.1.1 已推送；清单记录 tarball 4b2831634827… + 34 个文件 sha256； git ls-remote 可达；发布门 6/6（CH0/CH1/CH2/CH5 由 N/A 转为真实通过）
 - **2026-12-13 · 干净 clone 独立验证通过**
