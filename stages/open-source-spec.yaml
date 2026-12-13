@@ -2,7 +2,7 @@ apiVersion: chatobuild-law/v1
 kind: StagePlan
 stage: open-source-spec
 title: 完成开源规范
-status: in-progress
+status: complete
 cost: R1            # 可逆：都是新增规则与门，不删东西
 uncertainty: U0      # 确定性：路径清楚，无需探测
 
@@ -199,6 +199,12 @@ tasks:
 
 milestones:
   - at: "2026-12-13"
+    title: 外部复核通过（BOOT-2 条件满足）
+    evidence: >-
+      作者以外的人在独立克隆上跑出同一 VERDICT: PASS，指纹一致
+      （rules cf3b4b94b82e · gates 4112542d6aae）。记录见 docs/EXTERNAL-REVIEW.md。
+      发布批准未给出，openSourceStatus 仍为 not-yet。
+  - at: "2026-12-13"
     title: release 块首次发布 v0.1.0（GitHub）
     evidence: >-
       tag v0.1.0 已推送；清单 tarball e43714e074a8… + 26 文件 sha256；
@@ -221,6 +227,15 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G4-2
+    at: "2026-12-13"
+    evidence: >-
+      外部复核已发生并留档 docs/EXTERNAL-REVIEW.md：复核者 wenjie 以作者以外身份，
+      在 macOS 26 终端克隆 HTTPS 仓库并跑 npm run audit。
+      指纹与作者自证完全一致（rules cf3b4b94b82e/29 条 · gates 4112542d6aae/14 个），
+      结论一致（VERDICT: PASS）。BOOT-2 条件已满足；BOOT-1 由自举门保证，
+      且 fail-block 证明该门对豁免声明会报错。
+      注意：复核通过 ≠ 批准发布 —— 发布批准仍待复核者明确声明，openSourceStatus 保持 not-yet。
   - id: G4-1
     at: "2026-12-13"
     evidence: >-
