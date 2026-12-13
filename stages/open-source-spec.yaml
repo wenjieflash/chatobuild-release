@@ -221,6 +221,12 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G2-5
+    at: "2026-12-13"
+    evidence: >-
+      OS13「README 命令与实现一致」：抽取 README 中的 npm run <脚本> 与 node scripts/<文件>，
+      逐一验证存在；且至少抽出一条（防空集假通过）。
+      本块 1 条命令可解析；fail-block 用 `npm run ghost-script` 触发，只报 OS13。
   - id: G2-4
     at: "2026-12-13"
     evidence: >-

@@ -202,6 +202,25 @@ t("OS12", "环境矩阵未过期（A2）", () => {
   return `${env.lastVerified} · ${ageDays}/${env.validDays} 天`;
 });
 
+function readmeCommands() {
+  const cmds = [];
+  for (const m of readme.matchAll(/npm run\s+([a-z0-9:_-]+)/gi)) cmds.push({ kind: "npm", name: m[1] });
+  for (const m of readme.matchAll(/node\s+(scripts\/[\w./-]+\.mjs)/gi)) cmds.push({ kind: "node", path: m[1] });
+  return cmds;
+}
+
+t("OS13", "README 命令与实现一致（A4）", () => {
+  const cmds = readmeCommands();
+  assert(cmds.length > 0, "README 未出现可识别命令（npm run X / node scripts/Y.mjs），无法验证文档与实现一致");
+  const bad = [];
+  for (const c of cmds) {
+    if (c.kind === "npm" && !(pkg.scripts ?? {})[c.name]) bad.push(`npm run ${c.name}（package.json 无此脚本）`);
+    if (c.kind === "node" && !has(c.path)) bad.push(`node ${c.path}（文件不存在）`);
+  }
+  assert(bad.length === 0, `README 命令与实现不一致：${bad.join("; ")}`);
+  return `${cmds.length} 条命令均可解析`;
+});
+
 const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
 for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);

@@ -67,3 +67,7 @@ rules:
     statement: 环境矩阵必须带验证日期与有效期；过期即视为未验证，不得继续宣称「已验证」。
     covers: [A2]
     testable: environment.lastVerified 与 environment.validDays 必须存在；距今天数超过 validDays 即拒。
+  - id: OS13
+    statement: README 里出现的命令必须真的存在；文档说能跑、实际跑不了，比没有文档更坏。
+    covers: [A4]
+    testable: 抽取 README 中的 npm run <脚本> 与 node scripts/<文件>，逐一验证在 package.json / 文件系统中存在；且至少能抽出一条命令。

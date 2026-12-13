@@ -29,3 +29,7 @@
 # step 24
 # step 25
 ```
+
+```bash
+npm run ghost-script
+```
