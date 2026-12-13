@@ -2,11 +2,11 @@
   "apiVersion": "chatobuild-law/v1",
   "kind": "ReleaseManifest",
   "block": "chatobuild-release",
-  "version": "0.5.2",
-  "tag": "v0.5.2",
+  "version": "0.5.3",
+  "tag": "v0.5.3",
   "tarball": {
-    "name": "dsh-release-0.5.2.tar.gz",
-    "sha256": "b46238a9bf0e8ebee0f42c2324613f0a8f551a862d0e6491ee5f7ffe91e308e0"
+    "name": "dsh-release-0.5.3.tar.gz",
+    "sha256": "f67fab21b6b564afe00cf3a817f53562a2c9b8ddc5fd18c0b30546c2d02a9d49"
   },
   "files": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c337a9d6440a688506c155128061ac040d32531a32190b52a59084f9e29fc9f9"
+      "sha256": "98a3b9fb1b7474bce1a6d0cbb1acdbf7e9f4be60e5a76af8c672edfb8e0b57b4"
     },
     {
       "path": "cordis.patch.yml",
@@ -31,7 +31,7 @@
     },
     {
       "path": "docs/SELF-ASSAY.md",
-      "sha256": "04c8185c4eadfb784f9a779767067118c1600cc639641fc7dccc71d15ec2202e"
+      "sha256": "9244385c3e26074b2c613cbe78a6d80f4307e896bbeb89b2e22d49af244f07ad"
     },
     {
       "path": "fixtures/expectations.yaml",
@@ -259,7 +259,7 @@
     },
     {
       "path": "gates.lock.yaml",
-      "sha256": "4c669a9e58c21beaa9a5343ceb26de6b5e8321fa8b0c15329fdba3a2ad947fd7"
+      "sha256": "f18db2f4c0ffa206cfc8d17c018a35a49a30fa3326ec1d9841a766b96e2aee41"
     },
     {
       "path": "index.js",
@@ -271,11 +271,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "17d15958d17e8fb7e0a5bd77b2a7948cbe88adab89b9fda7300026322ae8b410"
+      "sha256": "914ab71f88a3be7c2360e7d36f5fd9df1cc2e1230f60c8abc6e337b4b4c4d847"
     },
     {
       "path": "PROJECT.yaml",
-      "sha256": "1c08dab9d1cad95a7fb425296a44419b7157c6658bbf84f7d7e36aa0f92ae0a7"
+      "sha256": "989657915752b25e6ad5bec8a1c85f7174107ad7c0b29c9027046594c258d770"
     },
     {
       "path": "README.md",
@@ -283,7 +283,7 @@
     },
     {
       "path": "release.manifest.json",
-      "sha256": "b7b36dfce798a0e95cc2ddf348e0c9d0c38a2e048996dd880935d3f3caaa1ae9"
+      "sha256": "89211b1546942c4013aef49d4be5d2cc33e4b17520a3ca70f010751dcebb5e29"
     },
     {
       "path": "schema/release.manifest.v1.json",
@@ -327,7 +327,7 @@
     },
     {
       "path": "scripts/lib/yaml-lite.mjs",
-      "sha256": "0df1b50e5f1f37c231b9cf0fa4209df72328b2b36e04a55832a6dd5a15c5c7c2"
+      "sha256": "aabc66747df7019eace4d7d9847615be526257cc4605d006465bff52a3ac5d01"
     },
     {
       "path": "scripts/make-gates-lock.mjs",
@@ -359,7 +359,7 @@
     },
     {
       "path": "skill/skill.yaml",
-      "sha256": "d2bd4f20a655bdda3e58a2d61ba13a07aeeed899e62c28094badaa3183478bf3"
+      "sha256": "d82f7272209239a39d25044f820efdae4dd1e0838c3ed4945537014f4dde48e6"
     }
   ],
   "channels": [
@@ -367,8 +367,8 @@
       "id": "github-wenjieflash",
       "role": "primary",
       "url": "git@github.com:wenjieflash/chatobuild-release.git",
-      "tag": "v0.5.2",
-      "tarballSha256": "b46238a9bf0e8ebee0f42c2324613f0a8f551a862d0e6491ee5f7ffe91e308e0",
+      "tag": "v0.5.3",
+      "tarballSha256": "f67fab21b6b564afe00cf3a817f53562a2c9b8ddc5fd18c0b30546c2d02a9d49",
       "verified": false
     }
   ],
@@ -376,7 +376,7 @@
   "lawIdentity": {
     "law": "0.2.0",
     "rules": "27be8125e129",
-    "gates": "21a645a6eade",
+    "gates": "ece1b7c348ae",
     "ruleCount": 0,
     "executorCount": 16
   }
