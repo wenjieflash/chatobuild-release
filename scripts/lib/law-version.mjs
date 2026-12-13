@@ -1,0 +1,64 @@
+/**
+ * 法规身份：门的输出必须可归属——「这版结论检的是哪版规范、哪版执行器」。
+ *
+ * 三个指纹：
+ *   law   = 宪法 revision
+ *   rules = 全部法条规则的规范化哈希（id:statement 排序）
+ *   gates = 执行器源码哈希（scripts/**\/*.mjs）
+ *
+ * 为什么需要：门不可被审计时，所有「通过」都只是作者自述（A3）。
+ * 有指纹后，任何一方改动都能被识别为「结论过期」。
+ */
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse as parseYaml } from "./yaml-lite.mjs";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
+
+function walk(dir, out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) walk(full, out);
+    else if (e.name.endsWith(".mjs")) out.push(full);
+  }
+  return out;
+}
+
+export function lawIdentity() {
+  // 法规块可能有 constitution.v1.yaml；其他块用 PROJECT.yaml 的 lawContractRevision 快照
+  let lawRevision = "unknown";
+  try {
+    lawRevision = String(parseYaml(readFileSync(join(ROOT, "constitution.v1.yaml"), "utf8")).revision ?? "unknown");
+  } catch {
+    try {
+      const proj = parseYaml(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8"));
+      lawRevision = String(proj.lawContractRevision ?? proj.version ?? "unknown");
+    } catch { /* 无清单则保持 unknown */ }
+  }
+  const statuteFiles = readdirSync(join(ROOT, "statutes")).filter((f) => f.endsWith(".yaml")).sort();
+  const ruleLines = [];
+  for (const f of statuteFiles) {
+    const st = parseYaml(readFileSync(join(ROOT, "statutes", f), "utf8"));
+    for (const r of (st.rules ?? []).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
+      ruleLines.push(`${st.id}:${r.id}:${r.statement}`);
+    }
+  }
+  const executorFiles = walk(join(ROOT, "scripts")).sort();
+  const executorSource = executorFiles.map((f) => readFileSync(f, "utf8")).join("\n");
+  return {
+    law: lawRevision,
+    rules: sha(ruleLines.join("\n")),
+    gates: sha(executorSource),
+    ruleCount: ruleLines.length,
+    executorCount: executorFiles.length,
+  };
+}
+
+/** 一行归属声明，门输出的首行。 */
+export function versionLine() {
+  const v = lawIdentity();
+  return `law ${v.law} · rules ${v.rules} (${v.ruleCount} 条) · gates ${v.gates} (${v.executorCount} 个执行器)`;
+}

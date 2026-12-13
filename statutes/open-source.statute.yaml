@@ -1,0 +1,53 @@
+apiVersion: chatobuild-law/v1
+kind: Statute
+id: release.open-source
+title: 开源就绪律
+status: pending-review
+covers: [A1, A2, A3, A4, A5, A6, A7]
+purpose: >-
+  「成熟一个、开源一个」的可执行定义：不是清单，而是 7 条宪法在
+  「把机制交给外部使用者」这个场景下的逐条实例化。
+derivation: >-
+  开源意味着把机制交给一个不在现场、无法问作者、只能依赖契约的人。
+  这个新场景让 7 条宪法各自产生一条可判定的条件——一条不缺，一条不多。
+position: >-
+  本律只定义「就绪」；不定义「该不该开源」（那是分解律与自举顺序的事），
+  也不产出「批准」（批准只能由人给出，见 OS0）。
+
+rules:
+  - id: OS0
+    statement: 本律的检查器只产出证据，不产出批准。执行者不得用自己的检查结果宣布"可以发布"。
+    covers: [A3]
+    testable: 若某块的发布决定由该块自带的检查器直接给出 → 违规（自签）。
+  - id: OS1
+    statement: 有公开契约与版本号；外部只依赖契约，不需要读实现。
+    covers: [A1]
+    testable: package.json 有 version 与 exports；存在至少一份 schema/契约文件；版本符合 semver。
+  - id: OS2
+    statement: 声明已验证的环境矩阵，并显式列出未验证环境——不假装跨平台。
+    covers: [A2]
+    testable: PROJECT.yaml 有 environment.verified 与 environment.unverified；unverified 不得为空。
+  - id: OS3
+    statement: 提供可复现的自检命令；外部能自己判定它做了它说的事。
+    covers: [A3]
+    testable: package.json scripts 有自检入口，且该命令在干净检出上退出码为 0。
+  - id: OS4
+    statement: README 能在 5 分钟内跑通；上手路径零解释成本。
+    covers: [A4]
+    testable: README 存在，含快速开始段与可复制代码块；快速开始不超过 20 行。
+  - id: OS5
+    statement: 有兼容承诺与变更记录；破坏性变更必须升主版本。
+    covers: [A5]
+    testable: 存在 CHANGELOG.md，且当前版本在其中有条目；主版本为 0 时必须声明"未承诺兼容"。
+  - id: OS6
+    statement: 不伤害使用者——无密钥、无破坏性默认、权限最小化并显式声明。
+    covers: [A6]
+    testable: 无密钥特征文件；无绝对路径泄漏；skill.yaml permissions 最小化（法规块只允许 fs.read）。
+  - id: OS7
+    statement: 依赖有界且全公开；不得依赖私有路径或内部包。
+    covers: [A7]
+    testable: 依赖已声明；无 file:/link:/私有 scope 依赖；代码中无硬编码的本地绝对路径。
+  - id: OS8
+    statement: 无可检对象时不得报"通过"。空集通过等于静默通过（C1），必须报"不适用"或"失败"。
+    covers: [C1]
+    testable: 若某个检查在发售物为空、或块清单缺失时仍返回 PASS → 违规。

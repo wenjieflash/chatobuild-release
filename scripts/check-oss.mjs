@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * 开源就绪门（通用）：对任意块目录执行，产出证据；不产出批准（OS0）。
+ *
+ * 用法：node check-oss.mjs [块目录]   默认当前块
+ * 退出码 0 表示 7 条全部通过；非 0 表示存在未就绪项。
+ * 零外部依赖。
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { dirname, isAbsolute, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { execFileSync } from "node:child_process";
+import { parse as parseYaml } from "./lib/yaml-lite.mjs";
+import { versionLine } from "./lib/law-version.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ARGS = process.argv.slice(2);
+const FLAGS = ARGS.filter((a) => a.startsWith("--"));
+const RAW = ARGS.find((a) => !a.startsWith("--"));
+const TARGET = RAW ? (isAbsolute(RAW) ? RAW : join(process.cwd(), RAW)) : join(HERE, "..");
+const read = (p) => readFileSync(join(TARGET, p), "utf8");
+const has = (p) => existsSync(join(TARGET, p));
+
+const results = [];
+console.log(versionLine());
+const t = (id, name, fn) => {
+  try { const d = fn(); results.push([id, name, true, typeof d === "string" ? d : "ok"]); }
+  catch (e) { results.push([id, name, false, e.message]); }
+};
+const assert = (c, m) => { if (!c) throw new Error(m); };
+
+const pkg = has("package.json") ? JSON.parse(read("package.json")) : {};
+const project = has("PROJECT.yaml") ? parseYaml(read("PROJECT.yaml")) : {};
+const readme = has("README.md") ? read("README.md") : "";
+const changelog = has("CHANGELOG.md") ? read("CHANGELOG.md") : "";
+
+if (!pkg.name) {
+  console.log(`FAIL  前置  该目录不是可评估的块（缺 package.json#name）：${TARGET}`);
+  console.log("\n开源就绪：0/8");
+  console.log("注意：本门只产证据，不产批准（OS0）。");
+  process.exit(1);
+}
+
+
+// ── 通用工具 ────────────────────────────────────────────────────────────
+function walk(dir, out = []) {
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === ".git" || e.name === "node_modules") continue;
+    const full = join(dir, e.name);
+    if (e.isDirectory()) walk(full, out); else out.push(full);
+  }
+  return out;
+}
+const files = has("package.json") ? walk(TARGET) : [];
+// 只检"要发出去的东西"：package.json#files 声明的范围之外不伤害使用者（A6 的本意）
+const shipped = (() => {
+  const declared = pkg.files ?? [];
+  if (!declared.length) return files;
+  const picks = [];
+  for (const entry of declared) {
+    const full = join(TARGET, entry);
+    if (!existsSync(full)) continue;
+    if (statSync(full).isDirectory()) walk(full, picks); else picks.push(full);
+  }
+  return picks;
+})();
+// 检测器不得匹配自身：拼接构造，避免字面量出现在源码里
+const HOME_MARK = "/" + "Users" + "/";
+
+t("OS1", "有公开契约与版本号", () => {
+  assert(/^\d+\.\d+\.\d+$/.test(pkg.version ?? ""), `version 不是 semver：${pkg.version}`);
+  assert(pkg.exports && Object.keys(pkg.exports).length > 0, "package.json 缺 exports（外部只能靠内部路径访问）");
+  const contracts = files.filter((f) => /schema[\\/].*\.json$|\.schema\.json$|constitution\.v1\.yaml$|statutes[\\/].*\.yaml$/.test(f));
+  assert(contracts.length > 0, "找不到任何对外契约文件（schema / 法条 / 协议）");
+  assert(has("LICENSE"), "缺 LICENSE：使用许可属于「外部必须知道的条件」（A1）");
+  const lic = read("LICENSE");
+  const declared = String(pkg.license ?? "");
+  const guess = /MIT/.test(lic) ? "MIT" : /Apache License/.test(lic) ? "Apache-2.0" : "unknown";
+  assert(guess === declared, `LICENSE 内容(${guess}) 与 package.json license(${declared}) 不一致`);
+  return `${pkg.version} · 契约 ${contracts.length} 份 · ${declared}`;
+});
+
+t("OS2", "环境矩阵已声明且未验证项非空（A2）", () => {
+  const env = project.environment;
+  assert(env, "PROJECT.yaml 缺 environment 段");
+  assert(Array.isArray(env.verified) && env.verified.length > 0, "environment.verified 为空");
+  assert(Array.isArray(env.unverified) && env.unverified.length > 0, "environment.unverified 为空：等于假装跨平台");
+  return `已验证 ${env.verified.length} · 未验证 ${env.unverified.length}`;
+});
+
+t("OS3", "自检命令可复现（A3）", () => {
+  const cmd = pkg.scripts?.check;
+  assert(cmd, "package.json scripts.check 缺失：外部无法自己判定");
+  execFileSync("sh", ["-c", cmd], { cwd: TARGET, stdio: "pipe", timeout: 120000 });
+  return cmd;
+});
+
+t("OS4", "README 5 分钟跑通（A4）", () => {
+  assert(readme, "缺 README.md");
+  const qs = readme.split(/^##\s+/m).find((s) => /快速|Quick|上手|用法/.test(s.slice(0, 20)));
+  assert(qs, "README 缺「快速开始/用法」段");
+  assert(/```/.test(qs), "快速开始段没有可复制代码块");
+  const lines = qs.trim().split("\n").length;
+  assert(lines <= 20, `快速开始 ${lines} 行，超过上限 20（注意力预算）`);
+  return `${lines} 行`;
+});
+
+t("OS5", "兼容承诺与变更记录（A5）", () => {
+  assert(changelog, "缺 CHANGELOG.md");
+  const v = pkg.version ?? "";
+  assert(changelog.includes(v) || changelog.includes(v.split(".").slice(0, 2).join(".")), `CHANGELOG 没有当前版本 ${v} 的条目`);
+  const major = Number(v.split(".")[0]);
+  if (major === 0) assert(/未承诺|no compatibility|unstable/i.test(changelog), "主版本 0 必须声明「未承诺兼容」");
+  return `v${v}${major === 0 ? " · 未承诺兼容" : ""}`;
+});
+
+t("OS6", "不伤害使用者（A6）", () => {
+  assert(pkg.name, "缺 package.json#name：无法确定发售物范围（空集不算通过，见 OS8）");
+  assert(shipped.length > 0, "发售物为空：无对象可检，不得报通过（OS8）");
+  const secretish = shipped.filter((f) => /\.env$|\.pem$|id_rsa|credentials/i.test(f) && !/example|sample/i.test(f)).map((f) => relative(TARGET, f));
+  assert(secretish.length === 0, `疑似密钥文件：${secretish.join(", ")}`);
+  const leaky = shipped.filter((f) => /\.(mjs|js|json|yaml|yml|md)$/.test(f)).filter((f) => readFileSync(f, "utf8").includes(HOME_MARK));
+  assert(leaky.length === 0, `含本地绝对路径：${leaky.map((f) => relative(TARGET, f)).join(", ")}`);
+  const skillYaml = has("skill/skill.yaml") ? parseYaml(read("skill/skill.yaml")) : null;
+  if (skillYaml) {
+    const perms = skillYaml.permissions ?? [];
+    assert(perms.length > 0, "skill.yaml 未声明 permissions（未声明即默认可写）");
+    if (String(project.layer ?? "").startsWith("L1")) {
+      assert(perms.every((p) => p === "fs.read"), `法规块只允许 fs.read，实际：${perms.join(", ")}`);
+    }
+  }
+  return `发售物 ${shipped.length} 个 · 无密钥 · 无绝对路径 · 权限最小`;
+});
+
+t("OS7", "依赖有界且全公开（A7）", () => {
+  assert(pkg.name, "缺 package.json#name：依赖清单不可知，不得报通过（OS8）");
+  const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+  const privateDeps = Object.entries(deps).filter(([k, v]) => /^file:|^link:/.test(String(v)) || !/^(@[a-z0-9-]+\/)?[a-z0-9.-]+$/.test(k));
+  assert(privateDeps.length === 0, `私有/本地依赖：${privateDeps.map(([k]) => k).join(", ")}`);
+  return Object.keys(deps).length === 0 ? "零依赖" : `${Object.keys(deps).length} 个公开依赖`;
+});
+
+const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
+for (const [id, name, ok, detail] of results) {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);
+}
+const pass = results.filter((r) => r[2]).length;
+console.log(`\n开源就绪：${pass}/${results.length}`);
+console.log("注意：本门只产证据，不产批准（OS0）。发布决定必须由人给出。");
+process.exit(pass === results.length ? 0 : 1);

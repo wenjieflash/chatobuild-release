@@ -6,6 +6,7 @@ layer: L2D-发布
 scope: any-project
 owner: wenjie
 license: MIT
+lawContractRevision: "0.1.0"   # 依附的宪法版本（快照）
 driver: release            # 独立变更驱动力：交付/托管实践
 maturity: L0-runnable-locally
 openSourceStatus: not-yet   # 发布决定由人给出（OS0）
@@ -23,6 +24,7 @@ provides:
   - { id: release.channels,   contract: statutes/release-channels.statute.yaml, kind: law }
   - { id: release.bootstrap,  contract: statutes/bootstrap.statute.yaml, kind: law }
   - { id: release.manifest,   contract: schema/release.manifest.v1.json, kind: schema }
+  - { id: release.grid,       contract: grid.yaml, kind: profile }
 requires: []                # 契约耦合，不依赖任何块的实现
 distribution:
   packageName: "@chatobuild/dsh-release"

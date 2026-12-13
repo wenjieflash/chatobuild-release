@@ -15,7 +15,7 @@ const ROOT = RAW ? RAW : HERE;
 // 只匹配「声明」，不匹配「提及」：规则文本里必然要引用这些概念，
 // 若匹配概念本身，检测器会把自己的法条判成违规（判据过宽）。
 const PATTERNS = [
-  /本块(豁免|例外)\s*(OS|CH|BOOT|D)\d*/i,          // 「本块豁免 OS3」
+  /本块(豁免|例外)\s*(OS|CH|BOOT|D)\d+/i,          // 「本块豁免 OS3」——必须指到具体规则编号
   /^[ \t]*self[- ]?exempt(ion)?[ \t]*:[ \t]*(true|yes|1)/im, // 结构化声明
   /^[ \t]*exemptFrom[ \t]*:/im,
   /^[ \t]*exemptions[ \t]*:[ \t]*$/m,                        // 例外清单（后接列表）
@@ -32,10 +32,19 @@ function walk(dir, out = []) {
   return out;
 }
 
+/**
+ * Markdown 里代码块与行内代码是「引文」，不是声明。
+ * 例：`本块豁免 OS3` 是对违规样式的引用；裸写的 本块豁免 OS3 才是声明。
+ */
+function stripQuotations(text) {
+  // 代码围栏与行内代码在任何文本文件里都是「引文」；YAML 注释里引用同一规则同样适用
+  return text.replace(/```[\s\S]*?```/g, "```").replace(/`[^`\n]*`/g, "``");
+}
+
 const hits = [];
 for (const f of walk(ROOT)) {
   if (f.endsWith("check-bootstrap.mjs")) continue; // 检测器不匹配自身
-  const text = readFileSync(f, "utf8");
+  const text = stripQuotations(readFileSync(f, "utf8"));
   for (const re of PATTERNS) {
     const m = text.match(re);
     if (m) hits.push(`${relative(ROOT, f)}: 「${m[0]}」`);

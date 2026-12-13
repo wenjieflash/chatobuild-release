@@ -1,0 +1,61 @@
+apiVersion: chatobuild-law/v1
+kind: ConformanceGrid
+version: 1
+lawContract:                 # 它所依附的宪法契约（快照；跨块一致性由外部核对）
+  block: chatobuild-constitution
+  version: "0.1.0"
+  articles: [A1, A2, A3, A4, A5, A6, A7]
+  questions: [Q1, Q2, Q3, Q4, Q5, Q6, Q7]
+  questionNames: { Q1: 存在, Q2: 可达, Q3: 唯一, Q4: 现行, Q5: 可验, Q6: 可逆, Q7: 有界 }
+note: 49 格 = 7 不变量 × 7 违反性提问。每格必须落三态之一，不许留白（宪法 derivationProcedure）。
+baseline: { covered: 12, pending: 10, na: 27 }   # 棘轮：pending 只降不升
+cells:
+  - { inv: A1, q: Q1, status: covered, rule: OS1 }
+  - { inv: A1, q: Q2, status: covered, rule: CH1 }
+  - { inv: A1, q: Q3, status: covered, rule: CH2 }
+  - { inv: A1, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "契约与实现一致性未检：可能出现「契约说支持、实现没做」" }
+  - { inv: A1, q: Q5, status: n/a, reason: "契约的可验证性由 A3·Q5 的通用自检承担，不重复设格" }
+  - { inv: A1, q: Q6, status: n/a, reason: "契约无「回退」语义" }
+  - { inv: A1, q: Q7, status: pending, owner: wenjie, due: "2027-01-31", gap: "契约（schema）数量无上限，可能无限增殖" }
+  - { inv: A2, q: Q1, status: covered, rule: OS2 }
+  - { inv: A2, q: Q2, status: pending, owner: wenjie, due: "2027-01-31", gap: "未验证项只写在 PROJECT.yaml，未要求展示进 README，用户看不到" }
+  - { inv: A2, q: Q3, status: n/a, reason: "环境矩阵天然单一来源，无多版本语义" }
+  - { inv: A2, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "环境矩阵无过期机制：两年后仍写着「已验证 macOS 26」" }
+  - { inv: A2, q: Q5, status: n/a, reason: "由 OS3 自检覆盖" }
+  - { inv: A2, q: Q6, status: n/a, reason: "未知项无「回退」语义" }
+  - { inv: A2, q: Q7, status: n/a, reason: "未验证项本应多而显式，不应设上限" }
+  - { inv: A3, q: Q1, status: covered, rule: OS3 }
+  - { inv: A3, q: Q2, status: covered, rule: OS7 }
+  - { inv: A3, q: Q3, status: n/a, reason: "单一自检入口，天然唯一" }
+  - { inv: A3, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "自检未与 CI 挂钩，可能腐烂成摆设" }
+  - { inv: A3, q: Q5, status: pending, owner: wenjie, due: "2027-01-31", gap: "门本身可被审计性未要求：门是否开源、可读、可替换" }
+  - { inv: A3, q: Q6, status: n/a, reason: "判定无「回退」语义" }
+  - { inv: A3, q: Q7, status: n/a, reason: "判定入口数量固定为 1" }
+  - { inv: A4, q: Q1, status: covered, rule: OS4 }
+  - { inv: A4, q: Q2, status: n/a, reason: "README 随仓库分发，天然可达" }
+  - { inv: A4, q: Q3, status: n/a, reason: "注意力入口唯一：只有一份 README 作为上手入口，不需要在多份文档之间选择" }
+  - { inv: A4, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "文档与实现脱节无检测（README 描述的功能可能已改）" }
+  - { inv: A4, q: Q5, status: n/a, reason: "可读性由 OS4 篇幅上限承担" }
+  - { inv: A4, q: Q6, status: n/a, reason: "文档无「回退」语义" }
+  - { inv: A4, q: Q7, status: covered, rule: OS4 }
+  - { inv: A5, q: Q1, status: covered, rule: OS5 }
+  - { inv: A5, q: Q2, status: n/a, reason: "变更记录随仓库分发" }
+  - { inv: A5, q: Q3, status: n/a, reason: "版本号唯一：tag 与包清单版本一一对应，不存在并行版本号" }
+  - { inv: A5, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "过期版本无 EOL 标记，用户可能继续用已废弃版本" }
+  - { inv: A5, q: Q5, status: n/a, reason: "由 OS5 的版本条目比对承担" }
+  - { inv: A5, q: Q6, status: n/a, reason: "版本无「回退」语义" }
+  - { inv: A5, q: Q7, status: n/a, reason: "变更记录本应持续增长" }
+  - { inv: A6, q: Q1, status: covered, rule: OS6 }
+  - { inv: A6, q: Q2, status: n/a, reason: "权限声明随包分发" }
+  - { inv: A6, q: Q3, status: n/a, reason: "权限声明唯一：只在 skill.yaml 声明一次，不在多处重复" }
+  - { inv: A6, q: Q4, status: n/a, reason: "权限随版本重声明" }
+  - { inv: A6, q: Q5, status: n/a, reason: "由 OS6 静态检查承担" }
+  - { inv: A6, q: Q6, status: pending, owner: wenjie, due: "2027-01-31", gap: "无「干净卸载/回滚」要求：装坏了可能卸不掉" }
+  - { inv: A6, q: Q7, status: n/a, reason: "安全项不设上限：密钥与绝对路径应清零，不是「控制在 N 条以内」" }
+  - { inv: A7, q: Q1, status: covered, rule: OS7 }
+  - { inv: A7, q: Q2, status: n/a, reason: "公开依赖天然可达" }
+  - { inv: A7, q: Q3, status: n/a, reason: "依赖清单唯一：依赖只在 package.json 声明，不在代码里隐式引入" }
+  - { inv: A7, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "依赖安全更新（漏洞/过期）未检" }
+  - { inv: A7, q: Q5, status: n/a, reason: "由 OS7 声明比对承担" }
+  - { inv: A7, q: Q6, status: n/a, reason: "依赖无「回退」语义" }
+  - { inv: A7, q: Q7, status: covered, rule: CH3 }
