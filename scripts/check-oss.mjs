@@ -157,6 +157,27 @@ t("OS9", "契约声明的每一项都在实现中存在（A1）", () => {
   return `${uniq.length} 项契约全部存在`;
 });
 
+function declaredContracts() {
+  const d = new Set();
+  for (const p of project.provides ?? []) if (p.contract) d.add(p.contract);
+  const ex = pkg.exports ?? {};
+  for (const v of Object.values(ex)) {
+    if (typeof v === "string") d.add(v);
+    else if (v && typeof v === "object") for (const vv of Object.values(v)) if (typeof vv === "string") d.add(vv);
+  }
+  const dist = project.distribution ?? {};
+  for (const k of ["packageJson", "cordisPatch", "skillManifest"]) if (dist[k]) d.add(dist[k]);
+  return [...d];
+}
+
+t("OS10", "契约数量不超预算（A1）", () => {
+  const budget = project.contractBudget;
+  assert(Number.isInteger(budget) && budget > 0, `PROJECT.yaml 未声明 contractBudget（正整数），当前：${String(budget)}`);
+  const n = declaredContracts().length;
+  assert(n <= budget, `契约 ${n} 个，超过预算 ${budget}（新增契约须显式调整预算）`);
+  return `${n}/${budget}`;
+});
+
 const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
 for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);

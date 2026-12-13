@@ -8,6 +8,7 @@ owner: wenjie
 license: MIT
 maturity: L1-independently-installable
 openSourceStatus: not-yet
+contractBudget: 1
 provides:
   - { id: c1, contract: schema/c1.json, kind: schema }
   - { id: ghost, contract: schema/ghost.json, kind: schema }

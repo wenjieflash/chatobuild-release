@@ -7,6 +7,7 @@ scope: any-project
 owner: wenjie
 license: MIT
 lawContractRevision: "0.1.0"   # 依附的宪法版本（快照）
+contractBudget: 12          # A1·Q7：对外契约数量预算，新增契约须显式调整
 driver: release            # 独立变更驱动力：交付/托管实践
 maturity: L0-runnable-locally
 openSourceStatus: not-yet   # 发布决定由人给出（OS0）

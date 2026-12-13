@@ -55,3 +55,7 @@ rules:
     statement: 契约声明的每一项都必须在实现中存在；契约里写了、实现里没有，等于对使用者撒谎。
     covers: [A1]
     testable: PROJECT.yaml#provides[].contract、package.json#exports、distribution 声明的清单文件逐一检查存在性；缺一即拒并指名。
+  - id: OS10
+    statement: 契约数量必须有显式预算；超预算即拒。新增契约必须动预算——动预算是显式动作，不是顺手加个文件。
+    covers: [A1]
+    testable: PROJECT.yaml 必须声明 contractBudget（正整数）；对外契约声明数不得超过预算；未声明即拒。

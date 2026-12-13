@@ -11,6 +11,7 @@ openSourceStatus: not-yet
 environment:
   verified: ["macOS"]
   unverified: ["Linux"]
+contractBudget: 6
 provides:
   - { id: c1, contract: schema/c1.json, kind: schema }
 requires: []

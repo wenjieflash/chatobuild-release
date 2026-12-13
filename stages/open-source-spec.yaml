@@ -221,6 +221,12 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G2-2
+    at: "2026-12-13"
+    evidence: >-
+      OS10「契约数量不超预算」：PROJECT.yaml 必须声明 contractBudget，对外契约声明数不得超预算。
+      本块 10/12；pass-block 5/6；fail-block 预算故意设 1 而实际 6 → 精准只报 OS10。
+      设计意图：新增契约必须动预算——动预算是显式动作，不是顺手加个文件。
   - id: G2-1
     at: "2026-12-13"
     evidence: >-
