@@ -95,7 +95,11 @@ const PLACEHOLDER = new Set(["alice", "bob", "you", "user", "example", "someone"
 
 t("OS1", "有公开契约与版本号", () => {
   assert(/^\d+\.\d+\.\d+$/.test(pkg.version ?? ""), `version 不是 semver：${pkg.version}`);
-  assert(pkg.exports && Object.keys(pkg.exports).length > 0, "package.json 缺 exports（外部只能靠内部路径访问）");
+  // exports 是「已发布 npm 包」的封装约定。private 包不发 npm，
+  // 要求它声明 exports 等于把我们的发布方式当成通用要求（对 handoff 实测暴露）。
+  if (pkg.private !== true) {
+    assert(pkg.exports && Object.keys(pkg.exports).length > 0, "package.json 缺 exports（外部只能靠内部路径访问）");
+  }
   const contracts = files.filter((f) => /schema[\\/].*\.json$|\.schema\.json$|constitution\.v1\.yaml$|statutes[\\/].*\.yaml$/.test(f));
   assert(contracts.length > 0, "找不到任何对外契约文件（schema / 法条 / 协议）");
   assert(has("LICENSE"), "缺 LICENSE：使用许可属于「外部必须知道的条件」（A1）");
