@@ -7,7 +7,7 @@ entries:
   - { path: scripts/check-gates.mjs, sha256: 6aa7ea5150e799b1349beca85492a7f939f37bc81c186b33ef8013109796ecb8 }
   - { path: scripts/check-grid.mjs, sha256: 1bae8467582e50c8bd0f550178307a89b4aea084e9cd6724220edcd95a4054f6 }
   - { path: scripts/check-oss.mjs, sha256: ebcd0531265ebd1cd1ed34318230ac10e391db30def7524eb34b34eaeded84fb }
-  - { path: scripts/check-release.mjs, sha256: ba78dc5f85efa08e95dae5d8baf90cbdb32dd65818978bfd2072c404e6eca3f4 }
+  - { path: scripts/check-release.mjs, sha256: da83842edf87143ce86b3c8a3175fb5ffdadc97289659887f4c2fe0809c3396b }
   - { path: scripts/lib/law-version.mjs, sha256: 4a993b5622730e2b0cfe1bd7156afa874970f5988dd323a4d1c06bef56f06d99 }
   - { path: scripts/lib/yaml-lite.mjs, sha256: 0df1b50e5f1f37c231b9cf0fa4209df72328b2b36e04a55832a6dd5a15c5c7c2 }
   - { path: scripts/make-gates-lock.mjs, sha256: 71f89f9d88263ed1930cbe61add0a9578603bdb3bfa9f2becc32871bba9b1fcc }

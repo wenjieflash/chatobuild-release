@@ -1,0 +1,38 @@
+name: audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # 零外部依赖，无需 npm install
+      - name: 自举条款（BOOT-1）
+        run: node scripts/check-bootstrap.mjs
+
+      - name: 合规网格（49 格完整性）
+        run: node scripts/check-grid.mjs
+
+      - name: 开源就绪（OS1–OS8）
+        run: node scripts/check-oss.mjs
+
+      - name: 发布渠道（CH0–CH5，匿名 HTTPS 探测）
+        run: node scripts/check-release.mjs
+
+      - name: golden fixtures（门的判定 vs 预期）
+        run: node scripts/run-fixtures.mjs
+
+      - name: 门锁（防篡改）
+        run: node scripts/check-gates.mjs --tamper-test
+
+      - name: 阶段视图与源一致
+        run: node scripts/render-stage.mjs --check

@@ -18,6 +18,18 @@ const RAW = ARGS.find((a) => !a.startsWith("--"));
 const TARGET = RAW ? (isAbsolute(RAW) ? RAW : join(process.cwd(), RAW)) : join(HERE, "..");
 const OFFLINE = FLAGS.includes("--offline");
 
+/**
+ * 探测用地址：外部用户走匿名 HTTPS，作者走 SSH。
+ * 用 HTTPS 探测才是 CH1 的真正语义（外部拿得到吗），也让 CI 无需私钥。
+ * 可用 RELEASE_CHECK_URL 覆盖（如私有仓库需要 token 时）。
+ */
+function probeUrl(url) {
+  const override = process.env.RELEASE_CHECK_URL;
+  if (override) return override;
+  const m = /^git@([^:]+):(.+?)(?:\.git)?$/.exec(url ?? "");
+  return m ? `https://${m[1]}/${m[2]}.git` : url;
+}
+
 /** 用 git ls-remote 测可达性：这是 CH1 与字符串检查的分界。 */
 function reachable(url) {
   if (!url) return { ok: false, why: "url 为空" };
@@ -26,7 +38,7 @@ function reachable(url) {
       timeout: 20000,
       stdio: "pipe",
       encoding: "utf8",
-      env: { ...process.env, GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=10" },
+      env: { ...process.env, GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=10", GIT_TERMINAL_PROMPT: "0" },
     });
     return { ok: true, heads: out.trim() ? out.trim().split("\n").length : 0 };
   } catch (e) {
@@ -85,9 +97,10 @@ t("CH1", "渠道可达 + 安装指令平台无关", () => {
   const hit = hosts.filter((h) => cmd.includes(h));
   assert(hit.length === 0, `安装指令写死了平台域名：${hit.join(", ")}（换渠道就要改命令，违反 CH1）`);
   if (OFFLINE) return { skip: true, detail: "SKIP（--offline）：可达性未验证" };
-  const r = reachable(pub.primary.url);
-  assert(r.ok, `地址不可达：${r.why}（仓库可能尚未创建）`);
-  return `${pub.primary.url} · ${r.heads} 个分支可达`;
+  const probe = probeUrl(pub.primary.url);
+  const r = reachable(probe);
+  assert(r.ok, `地址不可达：${r.why}（探测 ${probe}）`);
+  return `${probe} · ${r.heads} 个分支可达（匿名 HTTPS）`;
 });
 
 t("CH2", "跨渠道同源一致（无法本地比对时必须显式声明）", () => {
