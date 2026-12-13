@@ -19,8 +19,6 @@ jobs:
       - name: 自举条款（BOOT-1）
         run: node scripts/check-bootstrap.mjs
 
-      - name: 合规网格（49 格完整性）
-        run: node scripts/check-grid.mjs
 
       - name: 开源就绪（OS1–OS8）
         run: node scripts/check-oss.mjs
@@ -34,8 +32,6 @@ jobs:
       - name: 门锁（防篡改）
         run: node scripts/check-gates.mjs --tamper-test
 
-      - name: 阶段视图与源一致
-        run: node scripts/render-stage.mjs --check
 
       - name: 自我判定记录未过期（固定点）
         run: node scripts/make-self-assay.mjs --check

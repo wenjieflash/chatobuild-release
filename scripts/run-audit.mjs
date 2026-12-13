@@ -18,12 +18,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const STEPS = [
   { id: "BOOT", script: "check-bootstrap.mjs", args: [], label: "自举条款" },
-  { id: "GRID", script: "check-grid.mjs", args: [], label: "合规网格" },
   { id: "OSS", script: "check-oss.mjs", args: [], label: "开源就绪" },
   { id: "CH", script: "check-release.mjs", args: [], label: "发布渠道" },
   { id: "FIXTURE", script: "run-fixtures.mjs", args: [], label: "门自身的测试" },
   { id: "GATE", script: "check-gates.mjs", args: ["--tamper-test"], label: "门锁与篡改" },
-  { id: "STAGE", script: "render-stage.mjs", args: ["--check"], label: "阶段视图同步" },
 ];
 
 export function runAll({ cwd = ROOT } = {}) {

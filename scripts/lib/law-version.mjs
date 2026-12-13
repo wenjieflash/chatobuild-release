@@ -38,7 +38,11 @@ export function lawIdentity() {
       lawRevision = String(proj.lawContractRevision ?? proj.version ?? "unknown");
     } catch { /* 无清单则保持 unknown */ }
   }
-  const statuteFiles = readdirSync(join(ROOT, "statutes")).filter((f) => f.endsWith(".yaml")).sort();
+  // 判定块不再持有法条：无 statutes/ 时规则集为空（指纹仍可归属，因 gates 指纹不同）
+  let statuteFiles = [];
+  try {
+    statuteFiles = readdirSync(join(ROOT, "statutes")).filter((f) => f.endsWith(".yaml")).sort();
+  } catch { /* 无 statutes/ 目录属正常 */ }
   const ruleLines = [];
   for (const f of statuteFiles) {
     const st = parseYaml(readFileSync(join(ROOT, "statutes", f), "utf8"));

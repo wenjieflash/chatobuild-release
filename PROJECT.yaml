@@ -22,7 +22,7 @@ authorizations:            # 授权记录：must be granted by a human
     recordedBy: "lead（转录，已由所有者确认：授权成立）"
 depsPolicy: zero-dependency（无第三方依赖，无供应链面）
 eol: []
-contractBudget: 12          # A1·Q7：对外契约数量预算，新增契约须显式调整
+contractBudget: 8           # A1·Q7：法条与网格迁出后，本块只剩判定相关契约
 contractBudgetReason: >-
   余量 2 项：为 OS/CH/GATE 三份法条与网格可能拆出的独立契约文件预留
   （当前法条以单文件承载，若按条款拆分会各增一项）；余量不用于"顺手加文件"。
@@ -41,12 +41,7 @@ selfHosting: >-
   本块是开源规范的第一个用户：它必须用自己的 OS/CH 判定自己通过（固定点），
   且该判定由外部执行，作者不自签。
 provides:
-  - { id: release.open-source, contract: statutes/open-source.statute.yaml, kind: law }
-  - { id: release.channels,   contract: statutes/release-channels.statute.yaml, kind: law }
-  - { id: release.bootstrap,  contract: statutes/bootstrap.statute.yaml, kind: law }
-  - { id: release.gates,      contract: statutes/gates.statute.yaml, kind: law }
   - { id: release.manifest,   contract: schema/release.manifest.v1.json, kind: schema }
-  - { id: release.grid,       contract: grid.yaml, kind: profile }
 requires: []                # 契约耦合，不依赖任何块的实现
 distribution:
   packageName: "@chatobuild/dsh-release"

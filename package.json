@@ -14,12 +14,10 @@
     "docs",
     "fixtures",
     "gates.lock.yaml",
-    "grid.yaml",
     "index.js",
     "schema",
     "scripts",
-    "skill",
-    "statutes"
+    "skill"
   ],
   "dsh": {
     "bundle": {
@@ -27,10 +25,9 @@
     }
   },
   "scripts": {
-    "check": "node scripts/check-bootstrap.mjs && node scripts/check-grid.mjs",
+    "check": "node scripts/check-bootstrap.mjs",
     "oss": "node scripts/check-oss.mjs",
     "release": "node scripts/check-release.mjs",
-    "stage": "node scripts/render-stage.mjs",
     "audit": "node scripts/run-audit.mjs",
     "publish": "node scripts/publish.mjs",
     "manifest": "node scripts/make-manifest.mjs",
