@@ -63,7 +63,9 @@ const emit = (id, st, detail) => { results.push([id, st, detail]); };
   }
   const cl = has("CHANGELOG.md") ? read("CHANGELOG.md") : "";
   const sec = cl.split(/^##\s+/m).find((x) => x.startsWith(`[${ver}]`)) ?? "";
-  if (/doc-only/i.test(sec)) return emit("V2", "PASS", `v${ver} 显式声明 doc-only（免复核）`);
+  // 必须是结构化声明行，而不是正文里提到「doc-only」这个词
+  // （此前把解释文字当成声明，属「提及 vs 声明」误判，第三次重犯）
+  if (/^\s*doc-only:\s*true\s*$/m.test(sec)) return emit("V2", "PASS", `v${ver} 显式声明 doc-only: true（免复核）`);
   emit("V2", "FAIL", `v${ver} 已发布但无外部复核记录：补复核段，或声明 doc-only`);
 })();
 
