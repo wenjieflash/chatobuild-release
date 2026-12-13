@@ -52,10 +52,11 @@ console.log(`${audit.ok ? "PASS" : "FAIL"}  npm run audit（目标块自检）${
 
 // 2) 规范判定：用本块（规范所在块）的判定器指向目标块 —— 自检通过 ≠ 够格发布
 const judge = [];
-for (const g of ["check-oss.mjs", "check-release.mjs", "check-bootstrap.mjs", "check-gates.mjs"]) {
-  const r = tryRun(process.execPath, [join(HERE, "scripts", g), ROOT]);
-  judge.push([g, r.ok]);
-  console.log(`${r.ok ? "PASS" : "FAIL"}  规范判定 ${g.replace(".mjs", "")}`);
+// 判定器已迁出本块（D2）：经由 judge.mjs 代理，找不到就失败关闭
+for (const [alias, label] of [["oss", "check-oss"], ["release", "check-release"], ["bootstrap", "check-bootstrap"], ["gates", "check-gates"]]) {
+  const r = tryRun(process.execPath, [join(HERE, "scripts", "judge.mjs"), alias, ROOT]);
+  judge.push([label, r.ok]);
+  console.log(`${r.ok ? "PASS" : "FAIL"}  规范判定 ${label}`);
 }
 const judgeOk = judge.every(([, ok]) => ok);
 
@@ -112,7 +113,7 @@ console.log(`✓ 已推送 ${branch}`);
 if (!tagExists) run("git", ["tag", "-a", TAG, "-m", `release ${TAG}`]);
 run("git", ["push", "origin", TAG]);
 console.log(`✓ 已推送 ${TAG}`);
-const after = tryRun(process.execPath, [join(HERE, "scripts", "check-release.mjs"), ROOT]);
+const after = tryRun(process.execPath, [join(HERE, "scripts", "judge.mjs"), "release", ROOT]);
 console.log("\n--- 发布门复检 ---");
 console.log(after.ok ? after.out : after.err);
 process.exit(after.ok ? 0 : 1);

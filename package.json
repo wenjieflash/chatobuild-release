@@ -25,21 +25,15 @@
     }
   },
   "scripts": {
-    "check": "node scripts/check-bootstrap.mjs",
-    "oss": "node scripts/check-oss.mjs",
-    "release": "node scripts/check-release.mjs",
-    "audit": "node scripts/run-audit.mjs && node scripts/check-authority.mjs && node scripts/check-version.mjs && node scripts/check-compat.mjs && node scripts/check-coverage.mjs --self-test && node scripts/check-single-source.mjs",
+    "check": "node scripts/judge.mjs bootstrap .",
+    "audit": "node scripts/judge.mjs audit .",
+    "oss": "node scripts/judge.mjs oss .",
+    "release": "node scripts/judge.mjs release .",
+    "gates:check": "node scripts/judge.mjs gates . --tamper-test",
+    "fixtures": "node scripts/judge.mjs fixtures .",
     "publish": "node scripts/publish.mjs",
     "manifest": "node scripts/make-manifest.mjs",
-    "fixtures": "node scripts/run-fixtures.mjs",
-    "gates:lock": "node scripts/make-gates-lock.mjs",
-    "gates:check": "node scripts/check-gates.mjs --tamper-test",
-    "selfcheck": "node scripts/make-self-assay.mjs",
-    "authority": "node scripts/check-authority.mjs",
-    "version": "node scripts/check-version.mjs",
-    "compat": "node scripts/check-compat.mjs",
-    "coverage": "node scripts/check-coverage.mjs --self-test",
-    "single-source": "node scripts/check-single-source.mjs"
+    "selfcheck": "node scripts/make-self-assay.mjs"
   },
   "description": "Chatobuild release spec: what qualifies for open source, where it ships, and no self-exemptions.",
   "license": "MIT"
