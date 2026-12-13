@@ -8,8 +8,10 @@
  *   3) 登记项不得为空（空集不算通过，OS8）
  * --tamper-test：内部做一次变异，证明本检查真的能发现篡改（不是空转）。
  */
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "./lib/yaml-lite.mjs";
@@ -19,6 +21,8 @@ const ARGS = process.argv.slice(2);
 const RAW = ARGS.find((a) => !a.startsWith("--"));
 const ROOT = RAW ? (isAbsolute(RAW) ? RAW : join(process.cwd(), RAW)) : HERE;
 const TAMPER = ARGS.includes("--tamper-test");
+const PINTEST = ARGS.includes("--pin-test");
+const OFFLINE = ARGS.includes("--offline");
 const sha = (buf) => createHash("sha256").update(buf).digest("hex");
 
 function walk(dir, out = []) {
@@ -67,6 +71,46 @@ if (problems.length) {
   failed++;
 } else {
   console.log(`PASS  GATE-LOCK  ${entries.length} 个门脚本与锁一致，无未登记脚本`);
+}
+
+// ── GATE-PIN：已发布的块必须钉住一个存在且已发布的规范 tag ──────────────
+function gatePin(root) {
+  const projPath = join(root, "PROJECT.yaml");
+  if (!existsSync(projPath)) return { state: "FAIL", detail: "缺 PROJECT.yaml" };
+  const proj = parseYaml(readFileSync(projPath, "utf8"));
+  if (String(proj.openSourceStatus ?? "") !== "published") return { state: "PASS", detail: "未发布，不要求钉住" };
+  const file = join(root, "docs", "EXTERNAL-REVIEW.md");
+  if (!existsSync(file)) return { state: "FAIL", detail: "已发布但缺 docs/EXTERNAL-REVIEW.md" };
+  const m = /specTag:\s*(v\d+\.\d+\.\d+)/.exec(readFileSync(file, "utf8"));
+  if (!m) return { state: "FAIL", detail: "复核记录未钉住规范版本（缺 specTag: vX.Y.Z）" };
+  const tag = m[1];
+  if (OFFLINE) return { state: "SKIP", detail: `specTag ${tag}（离线未验证存在性）` };
+  try {
+    const out = execFileSync("git", ["ls-remote", "--tags", "origin", tag], {
+      cwd: root, encoding: "utf8", stdio: "pipe", timeout: 20000,
+      env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=10" },
+    });
+    if (!out.trim()) return { state: "FAIL", detail: `specTag ${tag} 在远端不存在（引用了未发布的规范）` };
+    return { state: "PASS", detail: `specTag ${tag} 已在远端` };
+  } catch (e) {
+    return { state: "SKIP", detail: `specTag ${tag}：无法验证远端（${String(e.message).split("\n")[0]}）` };
+  }
+}
+
+const pin = gatePin(ROOT);
+console.log(`${pin.state}  GATE-PIN  ${pin.detail}`);
+if (pin.state === "FAIL") failed++;
+
+if (PINTEST) {
+  // 自测：把本块复制到临时目录，标为 published 且不给 specTag → 必须判 FAIL
+  const tmp = mkdtempSync(join(tmpdir(), "pintest-"));
+  try {
+    const projTxt = readFileSync(join(ROOT, "PROJECT.yaml"), "utf8").replace(/^openSourceStatus:.*$/m, "openSourceStatus: published");
+    writeFileSync(join(tmp, "PROJECT.yaml"), projTxt);
+    const r = gatePin(tmp);
+    if (r.state === "FAIL") console.log("PASS  GATE-PINTEST  已发布但未钉住规范版本 → 被拒");
+    else { console.log(`FAIL  GATE-PINTEST  自测未生效（得到 ${r.state}）`); failed++; }
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 
 if (TAMPER) {

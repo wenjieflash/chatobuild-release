@@ -4,7 +4,7 @@ version: 1
 note: 门脚本的 sha256 清单。改动任何门后运行 npm run gates:lock 重新生成；未重新生成则 audit 会红。
 entries:
   - { path: scripts/check-bootstrap.mjs, sha256: a730f01826f71f25332151f33514e4222a528403bbb92755cbefa58d3aefefa6 }
-  - { path: scripts/check-gates.mjs, sha256: 6aa7ea5150e799b1349beca85492a7f939f37bc81c186b33ef8013109796ecb8 }
+  - { path: scripts/check-gates.mjs, sha256: 581647f1b3c320e49fb2a9d155c385cddb109157087d2eebeb6395233698c768 }
   - { path: scripts/check-grid.mjs, sha256: 1bae8467582e50c8bd0f550178307a89b4aea084e9cd6724220edcd95a4054f6 }
   - { path: scripts/check-oss.mjs, sha256: c503baae6b49e2d35260feea81da4f86ed5b586c7fa22c7bbb0fc299e7ecb862 }
   - { path: scripts/check-release.mjs, sha256: da83842edf87143ce86b3c8a3175fb5ffdadc97289659887f4c2fe0809c3396b }

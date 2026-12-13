@@ -25,3 +25,11 @@ rules:
     statement: 门自身必须有测试；给定合格与不合格样本，判定必须逐条正确，多报与漏报同样算失败。
     covers: [A3]
     testable: 缺少 fixtures、或变异样本后门未报错、或预期与实际不一致 → 违规。
+  - id: GATE-PIN
+    statement: >-
+      判定结论必须钉住一个「存在且已发布」的规范 tag。只说"用的是本规范"等于说不出用哪版——
+      事后无法分辨结论是依据已发布的 v0.2.0，还是作者本地未提交的改动。
+    covers: [A5]
+    testable: >-
+      openSourceStatus 为 published 时，docs/EXTERNAL-REVIEW.md 必须含 specTag: vX.Y.Z，
+      且该 tag 在远端存在；缺失或 tag 不存在即拒。离线时标 SKIP，不视为通过。
