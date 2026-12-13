@@ -45,7 +45,7 @@ export function lawIdentity(at = ROOT) {
   } catch { /* 无 statutes/ 目录属正常 */ }
   const ruleLines = [];
   for (const f of statuteFiles) {
-    const st = parseYaml(readFileSync(join(ROOT, "statutes", f), "utf8"));
+    const st = parseYaml(readFileSync(join(at, "statutes", f), "utf8"));
     for (const r of (st.rules ?? []).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
       ruleLines.push(`${st.id}:${r.id}:${r.statement}`);
     }
