@@ -35,6 +35,9 @@ jobs:
       - name: 版本递增（V1）
         run: node scripts/check-version.mjs
 
+      - name: 契约级兼容（V5）
+        run: node scripts/check-compat.mjs
+
       - name: 门锁（防篡改）
         run: node scripts/check-gates.mjs --tamper-test
 

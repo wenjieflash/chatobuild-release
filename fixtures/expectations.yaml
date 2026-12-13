@@ -13,7 +13,8 @@ fixtures:
       check-bootstrap: { expect: pass, ids: [BOOT-1] }
       check-oss:       { expect: pass, ids: [OS1, OS2, OS3, OS4, OS5, OS6, OS7, OS9, OS10, OS11, OS12, OS13, OS14, OS15, OS16, OS17] }
       check-authority: { expect: pass, ids: [S13, S14], allowSkip: [S15, S16] }
-      check-version:   { expect: pass, allowSkip: [V1, V2] }   # 未发布：S15/S16 显式允许跳过
+      check-version:   { expect: pass, allowSkip: [V1, V2] }
+      check-compat:    { expect: pass, allowSkip: [V5] }   # fixture 非 git 仓库，无基线   # 未发布：S15/S16 显式允许跳过
       check-release:   { expect: pass, ids: [CH0, CH1, CH2, CH3, CH4, CH5] }
   - dir: fail-block
     gates:
@@ -21,13 +22,15 @@ fixtures:
       check-oss:       { expect: fail, failIds: [OS2, OS4, OS5, OS6, OS9, OS10, OS11, OS12, OS13, OS14, OS15, OS16, OS17] }
       check-release:   { expect: fail, failIds: [CH1, CH3] }
       check-authority: { expect: pass, ids: [S13, S14], allowSkip: [S15, S16] }
-      check-version:   { expect: pass, allowSkip: [V1, V2] }   # 未发布：S15/S16 显式允许跳过
+      check-version:   { expect: pass, allowSkip: [V1, V2] }
+      check-compat:    { expect: pass, allowSkip: [V5] }   # fixture 非 git 仓库，无基线   # 未发布：S15/S16 显式允许跳过
   - dir: fail-headroom
     gates:
       check-bootstrap: { expect: pass, ids: [BOOT-1] }
       check-oss:       { expect: fail, failIds: [OS10] }
       check-authority: { expect: pass, ids: [S13, S14], allowSkip: [S15, S16] }
-      check-version:   { expect: pass, allowSkip: [V1, V2] }   # 未发布：S15/S16 显式允许跳过
+      check-version:   { expect: pass, allowSkip: [V1, V2] }
+      check-compat:    { expect: pass, allowSkip: [V5] }   # fixture 非 git 仓库，无基线   # 未发布：S15/S16 显式允许跳过
       check-release:   { expect: pass, ids: [CH0, CH1, CH2, CH3, CH4, CH5] }
   - dir: fail-authority
     gates:
@@ -40,6 +43,8 @@ fixtures:
       check-bootstrap: { expect: pass, ids: [BOOT-1] }
       check-oss:       { expect: pass, ids: [OS1, OS2, OS3, OS4, OS5, OS6, OS7, OS9, OS10, OS11, OS12, OS13, OS14, OS15, OS16, OS17] }
       check-version:   { expect: fail, failIds: [V1] }
+      check-compat:    { expect: pass, allowSkip: [V5] }
   - dir: fail-review
     gates:
       check-version:   { expect: fail, failIds: [V2] }
+      check-compat:    { expect: pass, allowSkip: [V5] }

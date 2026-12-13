@@ -2,6 +2,24 @@
 
 > 版本 0.x：**未承诺兼容（no compatibility guarantee）**。
 
+## [未发布]
+
+### 新增：契约级兼容检查器（落实 L2-05 V5）
+
+`scripts/check-compat.mjs`：比较「上一个已发布 tag」与 HEAD 的契约面。
+
+契约面 = 消费者真正依赖的三样：
+- `PROJECT.yaml#provides[].id`
+- `package.json#exports` 的键
+- JSON Schema 顶层 `properties` 的键
+
+**破坏性 = 有删除**；新增不算破坏。宣告方式：`compat.breaking: true` + 理由，
+或在当前版本 CHANGELOG 写 `BREAKING`。
+
+不判「值是否合理」——字段语义变化由 V4（变更说明）承担。
+
+按 V1：gates 指纹已变但未发版，故标注「未发布」。
+
 ## [0.4.5] - 2026-12-13
 
 ### 修复：V2 的 doc-only 判据误判
