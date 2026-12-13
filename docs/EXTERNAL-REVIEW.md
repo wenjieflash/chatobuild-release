@@ -79,3 +79,25 @@ VERDICT: PASS
 
 历史：批准前 `openSourceStatus` 为 `not-yet`，作者（AI）未自行填写该字段。
 按 OS0，"复核通过" 与 "批准发布" 是两件事，此处记录后者由人给出。
+
+## v0.4.0 复核（2026-12-13）
+
+**方式**：外部执行者在自己的克隆上跑 `npm run audit`，并用本块的判定器判 law 块。
+
+```
+> @chatobuild/dsh-release@0.4.0 audit
+law 0.1.0 · rules e3b0c44298fc (0 条) · gates 7e7e6a3614b3 (13 个执行器)
+
+PASS  自举条款    PASS 1
+PASS  开源就绪    PASS 16
+PASS  发布渠道    PASS 6
+PASS  门自身的测试  PASS 16
+PASS  门锁与篡改   PASS 3
+PASS  主体与授权   PASS 4
+VERDICT: PASS
+```
+
+对 law 块的判定：开源就绪 16/16 · 发布渠道 6/6 · 主体与授权 4/4。
+**HEAD**：`ed0508f`（v0.4.0 发布清单）
+
+判定：外部复核通过。

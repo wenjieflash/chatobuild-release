@@ -50,11 +50,17 @@ export function lawIdentity() {
       ruleLines.push(`${st.id}:${r.id}:${r.statement}`);
     }
   }
+  // 空规则集的哈希会与任何无法条的块相同（sha256("") = e3b0c442…）：
+  // 把块 id 作为锚一起哈希，避免不同块指纹碰撞
+  let blockAnchor = "unknown";
+  try {
+    blockAnchor = String(parseYaml(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8")).id ?? "unknown");
+  } catch { /* 无清单则用 unknown */ }
   const executorFiles = walk(join(ROOT, "scripts")).sort();
   const executorSource = executorFiles.map((f) => readFileSync(f, "utf8")).join("\n");
   return {
     law: lawRevision,
-    rules: sha(ruleLines.join("\n")),
+    rules: sha(blockAnchor + "\n" + ruleLines.join("\n")),
     gates: sha(executorSource),
     ruleCount: ruleLines.length,
     executorCount: executorFiles.length,

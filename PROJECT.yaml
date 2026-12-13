@@ -6,7 +6,7 @@ layer: L2D-发布
 scope: any-project
 owner: wenjie
 license: MIT
-lawContractRevision: "0.1.0"   # 依附的宪法版本（快照）
+lawContractRevision: "0.2.0"   # 依附的宪法版本（快照）
 spokesperson: wenjie        # S15：已发布块的唯一对外发言主体（必须是人）
 capabilities:              # A3/OS17：权限能力（非接口能力）
   - judge-blocks           # 判定其他块是否够格开源
