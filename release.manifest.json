@@ -2,16 +2,16 @@
   "apiVersion": "chatobuild-law/v1",
   "kind": "ReleaseManifest",
   "block": "chatobuild-release",
-  "version": "0.3.2",
-  "tag": "v0.3.2",
+  "version": "0.4.0",
+  "tag": "v0.4.0",
   "tarball": {
-    "name": "dsh-release-0.3.2.tar.gz",
-    "sha256": "04701de3f3fd4c8a4e12c7efb150a597d588422e3a1d86204c01f81e34b3ec91"
+    "name": "dsh-release-0.4.0.tar.gz",
+    "sha256": "91f00d0bcea04a4b0d0f3a23e7098283a509e2c5f19e6160d96a7aaa698c2df9"
   },
   "files": [
     {
       "path": ".github/workflows/audit.yml",
-      "sha256": "914eca72dacd1c6369aefcc3d55102561ee61edb7e74b8b718bc4cc1b83a542e"
+      "sha256": "bc16a6f5a412e97cd8bb2bc942eae01949eb3a6c0011d3735e36c8ee2174dff6"
     },
     {
       "path": ".gitignore",
@@ -19,7 +19,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "02eb735d1aa6a4eec398ab6e49d415c4fadc8b275da22bde1cf1291c1c8bd68f"
+      "sha256": "3bc9436ac530bc391f5501819b3c4d6f28505dcd9154fe091e870c290181e8af"
     },
     {
       "path": "cordis.patch.yml",
@@ -31,23 +31,51 @@
     },
     {
       "path": "docs/SELF-ASSAY.md",
-      "sha256": "696ac4704219d284f24289e49e36dbb6bb7784b3155d11ed7e03606aed9fcc9c"
-    },
-    {
-      "path": "docs/STAGE-open-source-spec.md",
-      "sha256": "177897f90f82d2299d39c6216da36ff1d84c250730ec1bc62d3878eb187674fb"
+      "sha256": "1db5371e406f8a900e61ae094975f6d89710956634ea9baa9c7a937cebe72d88"
     },
     {
       "path": "fixtures/expectations.yaml",
-      "sha256": "e9beaef6e9b0a9e5271aa72fbac3a2105b1d56b59119727dabf745b29853dc62"
+      "sha256": "c584684e2d0743e68cb20530945d2d8b80f5a13221f60347a3860aaa98df8856"
+    },
+    {
+      "path": "fixtures/fail-authority/CHANGELOG.md",
+      "sha256": "5fda9569255eb9c4c2277d5eb269abbceafdf1669a97f09b3a8bf8d151aa03ec"
+    },
+    {
+      "path": "fixtures/fail-authority/cordis.patch.yml",
+      "sha256": "ebe43629e99bf53668bae9eae5b87c99467c304fc5309a131d0771fa22b98962"
+    },
+    {
+      "path": "fixtures/fail-authority/index.js",
+      "sha256": "fbbdddd4cb89d77e92ea5eab9e885f203a53e3af855a00f2291330369255ee53"
+    },
+    {
+      "path": "fixtures/fail-authority/LICENSE",
+      "sha256": "e24b50ff29bf7b0dbbe7fdd3a958c867a8cd921fcfe76e56900416e0e58a7608"
+    },
+    {
+      "path": "fixtures/fail-authority/package.json",
+      "sha256": "4f9d08535b6815ca20938247cfd47a4e7ccb58b5c4379cba188d2f0bc89e9a67"
+    },
+    {
+      "path": "fixtures/fail-authority/PROJECT.yaml",
+      "sha256": "7e389acfd087edb8690f7db572a29ce5aa723a324bf9428542dc68988424e940"
+    },
+    {
+      "path": "fixtures/fail-authority/README.md",
+      "sha256": "e26097eb423ea1a925984704a5d179953b3b4aab3b1b80dfd17e0f794486c667"
+    },
+    {
+      "path": "fixtures/fail-authority/schema/c1.json",
+      "sha256": "235d36ca6e1dfa6debcb1f17db8c6d75823e7e7f92108520ab5169c51b19ae71"
+    },
+    {
+      "path": "fixtures/fail-authority/skill/skill.yaml",
+      "sha256": "86c12d82075bf2592a497bb7d975033150edabe461204063ac2c51abd724ca45"
     },
     {
       "path": "fixtures/fail-block/cordis.patch.yml",
       "sha256": "ebe43629e99bf53668bae9eae5b87c99467c304fc5309a131d0771fa22b98962"
-    },
-    {
-      "path": "fixtures/fail-block/grid.yaml",
-      "sha256": "7cecda9431031e3ef70303b0805717be12a4479dcbaff63187a05ada4379c5ec"
     },
     {
       "path": "fixtures/fail-block/index.js",
@@ -63,7 +91,7 @@
     },
     {
       "path": "fixtures/fail-block/PROJECT.yaml",
-      "sha256": "2d1ab94b1d7b8b433cc5dc9ce6f948c4cbf6f0ca5948388f69f6aaf58e8caef9"
+      "sha256": "a957f955fc1684e16506abe0450fd080da0a0cea674600ef54425547043b7046"
     },
     {
       "path": "fixtures/fail-block/README.md",
@@ -86,10 +114,6 @@
       "sha256": "ebe43629e99bf53668bae9eae5b87c99467c304fc5309a131d0771fa22b98962"
     },
     {
-      "path": "fixtures/fail-headroom/grid.yaml",
-      "sha256": "f57e490948d895a5a3e2b2fc32ea41d2d6ce1364b411f3dd09e2b6a17a5dbef2"
-    },
-    {
       "path": "fixtures/fail-headroom/index.js",
       "sha256": "fbbdddd4cb89d77e92ea5eab9e885f203a53e3af855a00f2291330369255ee53"
     },
@@ -103,7 +127,7 @@
     },
     {
       "path": "fixtures/fail-headroom/PROJECT.yaml",
-      "sha256": "31b72f5c784364edfab24132c35bf2561d9abe685648aa4e8824ff3a48e585d1"
+      "sha256": "9af20759a3aea779f840d05489fcebe777da1d0f59a60931224514a59aadf871"
     },
     {
       "path": "fixtures/fail-headroom/README.md",
@@ -126,10 +150,6 @@
       "sha256": "ebe43629e99bf53668bae9eae5b87c99467c304fc5309a131d0771fa22b98962"
     },
     {
-      "path": "fixtures/pass-block/grid.yaml",
-      "sha256": "f57e490948d895a5a3e2b2fc32ea41d2d6ce1364b411f3dd09e2b6a17a5dbef2"
-    },
-    {
       "path": "fixtures/pass-block/index.js",
       "sha256": "fbbdddd4cb89d77e92ea5eab9e885f203a53e3af855a00f2291330369255ee53"
     },
@@ -143,7 +163,7 @@
     },
     {
       "path": "fixtures/pass-block/PROJECT.yaml",
-      "sha256": "4b2f8b11dcfc3868aba622341e6d5e160d3e53683bd5deb72ab6b26948fa3d45"
+      "sha256": "a7c91a335ce329676659654e15f42f2aa8bdfcf3fe2ba0418fd2ab03956822c2"
     },
     {
       "path": "fixtures/pass-block/README.md",
@@ -159,11 +179,7 @@
     },
     {
       "path": "gates.lock.yaml",
-      "sha256": "882b29ea8df716f61cd8c178e658c0520f6abe5174161b832eeb9d8ba814ae19"
-    },
-    {
-      "path": "grid.yaml",
-      "sha256": "3fabba11cc9e209d8696757d34d6dcb3310d4267961cd3413f399537d2627f75"
+      "sha256": "bd61946d1628a68d5748b4ac920bff3dc3e3a4212005770ec0c99bb795ed8439"
     },
     {
       "path": "index.js",
@@ -175,11 +191,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "0e1650e97eda33a067b29d7e312ff33d0fcd50a77d78247e456da4f8b107c8c7"
+      "sha256": "18d767f5aba9dbc029efa7e30dfbf6537f1917b9996154b403e19f470513167c"
     },
     {
       "path": "PROJECT.yaml",
-      "sha256": "d57c9f6eb856b9af8f36af1acdbf7a35e58d6cd7d38be55021f50d40f96e2e20"
+      "sha256": "3b068d239da2108c321584e66bc9b90398f163a5cd6608574fb51c5d5963c5ff"
     },
     {
       "path": "README.md",
@@ -187,11 +203,15 @@
     },
     {
       "path": "release.manifest.json",
-      "sha256": "baeb5f3ef2b0ac22de1f59a747fb602ddf964975829d6c4c5543790b1783cf76"
+      "sha256": "66a8509c0070e0fcafdf4d0d3c63326c51221eb2e796a67b611c26e2b8cac3ab"
     },
     {
       "path": "schema/release.manifest.v1.json",
       "sha256": "25248982d8e93205169d6959c27c7d47e2bed783f41c7c2ab4328be054c0f731"
+    },
+    {
+      "path": "scripts/check-authority.mjs",
+      "sha256": "20debe8825ba623393ec1efe014e183f62b99043a69f03aa5b82f8aef42e69bf"
     },
     {
       "path": "scripts/check-bootstrap.mjs",
@@ -202,12 +222,8 @@
       "sha256": "757b43551e17a2a387b2a785ce3b09c3464316924b886529dea34940fc104e40"
     },
     {
-      "path": "scripts/check-grid.mjs",
-      "sha256": "1bae8467582e50c8bd0f550178307a89b4aea084e9cd6724220edcd95a4054f6"
-    },
-    {
       "path": "scripts/check-oss.mjs",
-      "sha256": "c503baae6b49e2d35260feea81da4f86ed5b586c7fa22c7bbb0fc299e7ecb862"
+      "sha256": "0fb7cf262c1c1da977f26a1ba3c9c13e14a617fc76924806db0b474cd64871c9"
     },
     {
       "path": "scripts/check-release.mjs",
@@ -215,7 +231,7 @@
     },
     {
       "path": "scripts/lib/law-version.mjs",
-      "sha256": "4a993b5622730e2b0cfe1bd7156afa874970f5988dd323a4d1c06bef56f06d99"
+      "sha256": "bdacade52794092660a680445f4be52b3492dd503c9d91c52005b11c6b6930ec"
     },
     {
       "path": "scripts/lib/yaml-lite.mjs",
@@ -235,19 +251,15 @@
     },
     {
       "path": "scripts/publish.mjs",
-      "sha256": "cb17803a6cde4cd7adc6fe7b7ee95a50628387a73490a8453aa541eec6b213b0"
-    },
-    {
-      "path": "scripts/render-stage.mjs",
-      "sha256": "a1df08b1d71d9aee03f72639e53eaec7a251a0586bf9b22130f4322f64a6de3c"
+      "sha256": "e39d07aa79120ff9a3d13205cb0023ef8b5e45e2e55e4a6ca21fe0ef3bfa3dce"
     },
     {
       "path": "scripts/run-audit.mjs",
-      "sha256": "d6cabef58b0fba82779f7abd68a5c0d70a6c290072884fbba2d21485931bbdf2"
+      "sha256": "c3dbda2a1114b858b62d8092d6bf986f6572a03641cda818a3f365823fc4f117"
     },
     {
       "path": "scripts/run-fixtures.mjs",
-      "sha256": "e31f9dff59e40dc418f7c42c8cdb6f7f1eb178c1d116ee0be8ee4bc002873b57"
+      "sha256": "ad94e0c9251045a43758e9cbd7339b4371320612d06c7650dcc1f48c76559049"
     },
     {
       "path": "skill/SKILL.md",
@@ -255,27 +267,7 @@
     },
     {
       "path": "skill/skill.yaml",
-      "sha256": "e7c8af78ffcd09b83d26dc626cce5ef626255d6a261c9027fbbed014b45d502e"
-    },
-    {
-      "path": "stages/open-source-spec.yaml",
-      "sha256": "8b18a965798c98be5dabbe0921e5b5099701900910b04b4b408ce78839f14f17"
-    },
-    {
-      "path": "statutes/bootstrap.statute.yaml",
-      "sha256": "9b6954c8f252bcf17b3ad7af4468102160af0a4b385c6c008a5760c8b5bec8f3"
-    },
-    {
-      "path": "statutes/gates.statute.yaml",
-      "sha256": "c542152dbe2950fe96f108f4cee19377c047f752afe7eda6672b21eaf7f7776b"
-    },
-    {
-      "path": "statutes/open-source.statute.yaml",
-      "sha256": "ea395a6b2cdaf251439f58f2f0a5fbae4abd0211ad5be95f91c89ab86bfa843a"
-    },
-    {
-      "path": "statutes/release-channels.statute.yaml",
-      "sha256": "fb37eccfa2a50818df0c713d3fd7b807fc79ffd1b5c8a70b497e7e6126de834e"
+      "sha256": "6a86b4a6de547ea58901b737c6b603417620ee5921eb43f3da79bf32fc61cd64"
     }
   ],
   "channels": [
@@ -283,8 +275,8 @@
       "id": "github-wenjieflash",
       "role": "primary",
       "url": "git@github.com:wenjieflash/chatobuild-release.git",
-      "tag": "v0.3.2",
-      "tarballSha256": "04701de3f3fd4c8a4e12c7efb150a597d588422e3a1d86204c01f81e34b3ec91",
+      "tag": "v0.4.0",
+      "tarballSha256": "91f00d0bcea04a4b0d0f3a23e7098283a509e2c5f19e6160d96a7aaa698c2df9",
       "verified": false
     }
   ],
