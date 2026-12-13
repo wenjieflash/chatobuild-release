@@ -191,6 +191,17 @@ t("OS11", "未验证项必须展示给读者（A2）", () => {
   return `展示 ${unv.length} 项未验证环境`;
 });
 
+t("OS12", "环境矩阵未过期（A2）", () => {
+  const env = project.environment ?? {};
+  assert(env.lastVerified, "environment.lastVerified 缺失：无时效的环境矩阵会腐化成谎言");
+  assert(Number.isInteger(env.validDays) && env.validDays > 0, `environment.validDays 非法：${String(env.validDays)}`);
+  const then = Date.parse(env.lastVerified);
+  assert(!Number.isNaN(then), `lastVerified 不是合法日期：${env.lastVerified}`);
+  const ageDays = Math.floor((Date.now() - then) / 86400000);
+  assert(ageDays <= env.validDays, `环境矩阵已过期：${ageDays} 天 > 有效期 ${env.validDays} 天，须重新验证或降级为未验证`);
+  return `${env.lastVerified} · ${ageDays}/${env.validDays} 天`;
+});
+
 const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
 for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);

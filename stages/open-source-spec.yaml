@@ -221,6 +221,12 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G2-4
+    at: "2026-12-13"
+    evidence: >-
+      OS12「环境矩阵未过期」：environment.lastVerified + validDays 必填，超期即拒。
+      本块 0/180 天；fail-block 用 2020-01-01 + 30 天触发过期，只报 OS12。
+      防时间炸弹：pass-block 用 validDays 3650，避免 fixture 随时间自然过期而误报。
   - id: G2-3
     at: "2026-12-13"
     evidence: >-

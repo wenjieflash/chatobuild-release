@@ -8,7 +8,7 @@ lawContract:                 # 它所依附的宪法契约（快照；跨块一�
   questions: [Q1, Q2, Q3, Q4, Q5, Q6, Q7]
   questionNames: { Q1: 存在, Q2: 可达, Q3: 唯一, Q4: 现行, Q5: 可验, Q6: 可逆, Q7: 有界 }
 note: 49 格 = 7 不变量 × 7 违反性提问。每格必须落三态之一，不许留白（宪法 derivationProcedure）。
-baseline: { covered: 17, pending: 5, na: 27 }   # 棘轮：pending 只降不升
+baseline: { covered: 18, pending: 4, na: 27 }   # 棘轮：pending 只降不升
 cells:
   - { inv: A1, q: Q1, status: covered, rule: OS1 }
   - { inv: A1, q: Q2, status: covered, rule: CH1 }
@@ -20,7 +20,7 @@ cells:
   - { inv: A2, q: Q1, status: covered, rule: OS2 }
   - { inv: A2, q: Q2, status: covered, rule: OS11 }
   - { inv: A2, q: Q3, status: n/a, reason: "环境矩阵天然单一来源，无多版本语义" }
-  - { inv: A2, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "环境矩阵无过期机制：两年后仍写着「已验证 macOS 26」" }
+  - { inv: A2, q: Q4, status: covered, rule: OS12 }
   - { inv: A2, q: Q5, status: n/a, reason: "由 OS3 自检覆盖" }
   - { inv: A2, q: Q6, status: n/a, reason: "未知项无「回退」语义" }
   - { inv: A2, q: Q7, status: n/a, reason: "未验证项本应多而显式，不应设上限" }

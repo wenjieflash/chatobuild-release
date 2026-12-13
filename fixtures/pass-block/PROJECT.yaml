@@ -9,6 +9,8 @@ license: MIT
 maturity: L1-independently-installable
 openSourceStatus: not-yet
 environment:
+  lastVerified: "2026-12-13"
+  validDays: 3650
   verified: ["macOS"]
   unverified: ["Linux"]
 contractBudget: 6

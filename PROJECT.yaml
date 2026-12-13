@@ -12,6 +12,8 @@ driver: release            # 独立变更驱动力：交付/托管实践
 maturity: L0-runnable-locally
 openSourceStatus: not-yet   # 发布决定由人给出（OS0）
 environment:
+  lastVerified: "2026-12-13"
+  validDays: 180
   verified: ["macOS 26 (darwin) · Node 25.9.0"]
   unverified: ["Linux", "Windows", "Node < 22"]
 purpose: >-

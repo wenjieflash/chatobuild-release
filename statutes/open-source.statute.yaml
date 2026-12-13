@@ -63,3 +63,7 @@ rules:
     statement: 未验证项必须出现在读者看得见的地方（README），并与清单一致；只写在清单里的未验证项，等于没说。
     covers: [A2]
     testable: README 须含「未验证」表述，且环境矩阵中每一项未验证环境的标识都在 README 出现；缺一即拒。
+  - id: OS12
+    statement: 环境矩阵必须带验证日期与有效期；过期即视为未验证，不得继续宣称「已验证」。
+    covers: [A2]
+    testable: environment.lastVerified 与 environment.validDays 必须存在；距今天数超过 validDays 即拒。

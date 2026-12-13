@@ -6,7 +6,7 @@ entries:
   - { path: scripts/check-bootstrap.mjs, sha256: a730f01826f71f25332151f33514e4222a528403bbb92755cbefa58d3aefefa6 }
   - { path: scripts/check-gates.mjs, sha256: 6aa7ea5150e799b1349beca85492a7f939f37bc81c186b33ef8013109796ecb8 }
   - { path: scripts/check-grid.mjs, sha256: 1bae8467582e50c8bd0f550178307a89b4aea084e9cd6724220edcd95a4054f6 }
-  - { path: scripts/check-oss.mjs, sha256: b9d766b0604445e24534fa735911193ef1a192e124666f748da602636c8b9200 }
+  - { path: scripts/check-oss.mjs, sha256: 128aa77a45a8d4a12fcc260d20ef1f21151ea83be07836ddc06f52a9cc7bcf3f }
   - { path: scripts/check-release.mjs, sha256: da83842edf87143ce86b3c8a3175fb5ffdadc97289659887f4c2fe0809c3396b }
   - { path: scripts/lib/law-version.mjs, sha256: 4a993b5622730e2b0cfe1bd7156afa874970f5988dd323a4d1c06bef56f06d99 }
   - { path: scripts/lib/yaml-lite.mjs, sha256: 0df1b50e5f1f37c231b9cf0fa4209df72328b2b36e04a55832a6dd5a15c5c7c2 }
