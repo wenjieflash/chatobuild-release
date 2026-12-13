@@ -1,0 +1,26 @@
+apiVersion: chatobuild-law/v1
+kind: Statute
+id: release.bootstrap
+title: 自举条款
+status: accepted
+covers: [A3, A6]
+purpose: >-
+  规范最容易做的作弊，是给自己开例外。本律让「不得自开例外」成为可判定的事，
+  而不是一句承诺。
+derivation: >-
+  本块既是规范的持有者，又是规范的第一个使用者（固定点）。
+  若允许自定例外，则「用自己的标准判定自己」退化为「我宣布我符合」，
+  整条自举链失去意义（A3 不自签）。
+rules:
+  - id: BOOT-1
+    statement: 本块不得为自身定义任何 OS/CH/BOOT 规则的例外。
+    covers: [A3]
+    testable: 仓库内任一文件出现「本块豁免/本块例外/self-exempt: true」等声明 → 判定失败并指名文件。
+  - id: BOOT-2
+    statement: 首次发布必须由外部按本规范判定；作者不得自签发布结论。
+    covers: [A3]
+    testable: 发布记录须含判定者、环境、法规身份指纹；作者本人签署的结论不成立。
+  - id: BOOT-3
+    statement: 若确需例外，必须公开例外条款与理由，且该例外同样适用于任何同等条件的块。
+    covers: [A6]
+    testable: 例外条款必须写在 statutes/ 下并以 BOOT-3 引用；仅适用于本块的例外即违规。

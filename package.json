@@ -1,0 +1,14 @@
+{
+  "name": "@chatobuild/dsh-release",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./index.js" },
+  "files": ["index.js", "skill", "statutes", "schema", "scripts", "PROJECT.yaml", "README.md", "CHANGELOG.md", "LICENSE"],
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "scripts": {
+    "check": "node scripts/check-bootstrap.mjs"
+  },
+  "description": "Chatobuild release spec: what qualifies for open source, where it ships, and no self-exemptions.",
+  "license": "MIT"
+}

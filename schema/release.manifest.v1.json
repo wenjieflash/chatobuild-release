@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://chatobuild.dev/schema/release.manifest.v1.json",
+  "title": "Release Manifest v1",
+  "description": "平台无关的发布单元：tag + 内容定址 tarball + sha256 清单 + 渠道。",
+  "type": "object",
+  "required": ["apiVersion", "kind", "block", "version", "tag", "tarball", "files", "channels"],
+  "additionalProperties": false,
+  "properties": {
+    "apiVersion": { "const": "chatobuild-law/v1" },
+    "kind": { "const": "ReleaseManifest" },
+    "block": { "type": "string" },
+    "version": { "type": "string" },
+    "tag": { "type": "string" },
+    "releasedAt": { "type": "string" },
+    "tarball": { "type": "object", "required": ["name", "sha256"] },
+    "files": { "type": "array", "minItems": 1 },
+    "channels": { "type": "array", "minItems": 1 },
+    "crossChannelCompare": { "type": "string", "enum": ["local-done", "external-required"] }
+  }
+}

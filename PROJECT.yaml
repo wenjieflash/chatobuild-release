@@ -1,0 +1,48 @@
+apiVersion: chatobuild/block/v1
+kind: Block
+id: chatobuild-release
+version: 0.1.0
+layer: L2D-发布
+scope: any-project
+owner: wenjie
+license: MIT
+driver: release            # 独立变更驱动力：交付/托管实践
+maturity: L0-runnable-locally
+openSourceStatus: not-yet   # 发布决定由人给出（OS0）
+environment:
+  verified: ["macOS 26 (darwin) · Node 25.9.0"]
+  unverified: ["Linux", "Windows", "Node < 22"]
+purpose: >-
+  「成熟一个、开源一个」的可执行规范：什么够格开源（OS）、交到哪里怎么交（CH）、
+  以及规范不得为自己开例外（BOOT）。
+selfHosting: >-
+  本块是开源规范的第一个用户：它必须用自己的 OS/CH 判定自己通过（固定点），
+  且该判定由外部执行，作者不自签。
+provides:
+  - { id: release.open-source, contract: statutes/open-source.statute.yaml, kind: law }
+  - { id: release.channels,   contract: statutes/release-channels.statute.yaml, kind: law }
+  - { id: release.bootstrap,  contract: statutes/bootstrap.statute.yaml, kind: law }
+  - { id: release.manifest,   contract: schema/release.manifest.v1.json, kind: schema }
+requires: []                # 契约耦合，不依赖任何块的实现
+distribution:
+  packageName: "@chatobuild/dsh-release"
+  packageJson: package.json
+  cordisPatch: cordis.patch.yml
+  skillManifest: skill/skill.yaml
+  permissions: [fs.read]
+hostAdapters:
+  - { id: dsh, path: skill/SKILL.md, status: stable }
+publish:
+  primary: { id: github-wenjieflash, url: "git@github.com:wenjieflash/chatobuild-release.git", role: primary, status: planned, verified: false }
+  mirrors: []
+  installCommand: "git clone <url> && cd <dir> && npm run check"
+  unverifiedChannels: ["github-wenjieflash：远端仓库尚未创建"]
+standalone:
+  status: planned
+  entry: bin/release-check.mjs
+  commands: [check, oss, release]
+  note: 当前已有 scripts/check-bootstrap.mjs（自举条款判定）；判定器由 G0-2 从 constitution 迁入。
+integration:
+  direction: outbound-only
+  consumes: []
+  consumedBy: [constitution, converge, map, handoff, intent, engine]

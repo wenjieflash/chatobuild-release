@@ -1,0 +1,11 @@
+id: chatobuild-release
+version: 0.1.0
+name: Chatobuild Release
+description: 开源规范：什么够格开源（OS）、交到哪里怎么交（CH）、规范不得为自己开例外（BOOT）。
+author: wenjie
+requires:
+  runtime: node >=22
+  skills: []
+permissions:
+  - fs.read
+userCommand: /release
