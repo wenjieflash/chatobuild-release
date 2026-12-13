@@ -11,3 +11,9 @@ npm run check
 - 已验证：macOS
 - 未验证：Linux
 - 版本 1.0.0
+
+## 卸载
+
+```bash
+rm -rf ./fixture-block
+```

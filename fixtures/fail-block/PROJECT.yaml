@@ -8,6 +8,8 @@ owner: wenjie
 license: MIT
 maturity: L1-independently-installable
 openSourceStatus: not-yet
+depsPolicy: zero-dependency
+eol: [{ version: "0.9.0", supersededBy: "" }]
 contractBudget: 1
 provides:
   - { id: c1, contract: schema/c1.json, kind: schema }

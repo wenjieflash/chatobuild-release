@@ -17,5 +17,8 @@
   },
   "scripts": {
     "check": "node -e \"0\""
+  },
+  "dependencies": {
+    "left-pad": "latest"
   }
 }

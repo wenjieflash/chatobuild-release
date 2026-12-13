@@ -221,6 +221,25 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G2-8
+    at: "2026-12-13"
+    evidence: >-
+      OS16「依赖有下界与安全策略」：PROJECT.yaml 须声明 depsPolicy；依赖不得为 */latest/无版本号，
+      不得使用本地/私有来源；零依赖块须显式声明 zero-dependency。
+      fail-block 用 dependencies: { left-pad: latest } 触发，只报 OS16。
+      成果：网格 pending 8→0，covered 14→22，覆盖率 100%。
+  - id: G2-7
+    at: "2026-12-13"
+    evidence: >-
+      OS15「可干净卸载/回滚」：README 须含卸载段且给可执行命令，块内不得留运行时状态文件。
+      fail-block 无卸载段 → 只报 OS15。
+      过程修复：readme.split(捕获组) 会把分隔符插进结果数组，导致取到「卸载」两字而非正文，已改非捕获组。
+  - id: G2-6
+    at: "2026-12-13"
+    evidence: >-
+      OS14「废弃状态显式且指向继任者」：PROJECT.yaml 必须显式声明 eol（可为空数组）；
+      每条 eol 须有 supersededBy 且版本与继任者都出现在 CHANGELOG；当前版本不得标 EOL。
+      fail-block 用「eol 缺 supersededBy」触发，只报 OS14。
   - id: G2-5
     at: "2026-12-13"
     evidence: >-

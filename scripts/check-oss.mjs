@@ -221,6 +221,52 @@ t("OS13", "README 命令与实现一致（A4）", () => {
   return `${cmds.length} 条命令均可解析`;
 });
 
+t("OS14", "废弃状态显式且指向继任者（A5）", () => {
+  const eol = project.eol;
+  assert(Array.isArray(eol), "PROJECT.yaml 未显式声明 eol（可为空数组）：废弃状态无从表达");
+  const cur = String(pkg.version ?? "");
+  const selfEol = eol.filter((e) => String(e.version) === cur);
+  assert(selfEol.length === 0, `当前版本 ${cur} 被标为 EOL：自相矛盾`);
+  const bad = [];
+  for (const e of eol) {
+    if (!e.supersededBy) { bad.push(`${e.version}：缺 supersededBy`); continue; }
+    if (!changelog.includes(String(e.version))) bad.push(`${e.version}：CHANGELOG 无此版本条目`);
+    if (!changelog.includes(String(e.supersededBy))) bad.push(`${e.version}：CHANGELOG 未提及继任者 ${e.supersededBy}`);
+  }
+  assert(bad.length === 0, `EOL 声明有问题：${bad.join("; ")}`);
+  return eol.length ? `${eol.length} 条 EOL 均指向继任者` : "显式声明无废弃版本";
+});
+
+t("OS15", "可干净卸载/回滚（A6）", () => {
+  assert(readme, "缺 README：无法说明如何卸载");
+  const HEAD = /^#{2,4}\s*(?:卸载|移除|uninstall|回滚)/im;
+  assert(HEAD.test(readme), "README 缺「卸载/移除」段：装得进去、卸不干净");
+  const body = readme.split(HEAD)[1] ?? "";
+  assert(/```|`[^`]+`/.test(body), "卸载段没给可执行命令");
+  const state = files.filter((f) => /\.(local|state|lock\.local)$/.test(f)).map((f) => relative(TARGET, f));
+  assert(state.length === 0, `块内残留运行时状态文件：${state.join(", ")}`);
+  return "卸载段有命令 · 无残留状态文件";
+});
+
+t("OS16", "依赖有下界与安全策略（A7）", () => {
+  const policy = project.depsPolicy;
+  assert(policy, "PROJECT.yaml 未声明 depsPolicy：依赖安全策略无从判定");
+  const deps = { ...(pkg.dependencies ?? {}), ...(pkg.devDependencies ?? {}) };
+  const names = Object.keys(deps);
+  if (names.length === 0) {
+    assert(String(policy).includes("zero"), `零依赖块应显式声明 zero-dependency，当前 depsPolicy=${policy}`);
+    return "零依赖 · 策略已声明";
+  }
+  const bad = [];
+  for (const [k, v] of Object.entries(deps)) {
+    const spec = String(v);
+    if (/^(\*|latest|x|\^?\*)$/i.test(spec) || !/[0-9]/.test(spec)) bad.push(`${k}@${spec}：无版本下界`);
+    if (/^(file|link|workspace):/.test(spec)) bad.push(`${k}@${spec}：本地/私有来源`);
+  }
+  assert(bad.length === 0, `依赖策略不合格：${bad.join("; ")}`);
+  return `${names.length} 个依赖均有下界`;
+});
+
 const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
 for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);

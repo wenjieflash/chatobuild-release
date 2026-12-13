@@ -8,7 +8,7 @@ lawContract:                 # 它所依附的宪法契约（快照；跨块一�
   questions: [Q1, Q2, Q3, Q4, Q5, Q6, Q7]
   questionNames: { Q1: 存在, Q2: 可达, Q3: 唯一, Q4: 现行, Q5: 可验, Q6: 可逆, Q7: 有界 }
 note: 49 格 = 7 不变量 × 7 违反性提问。每格必须落三态之一，不许留白（宪法 derivationProcedure）。
-baseline: { covered: 19, pending: 3, na: 27 }   # 棘轮：pending 只降不升
+baseline: { covered: 22, pending: 0, na: 27 }   # 棘轮：pending 只降不升
 cells:
   - { inv: A1, q: Q1, status: covered, rule: OS1 }
   - { inv: A1, q: Q2, status: covered, rule: CH1 }
@@ -41,7 +41,7 @@ cells:
   - { inv: A5, q: Q1, status: covered, rule: OS5 }
   - { inv: A5, q: Q2, status: n/a, reason: "变更记录随仓库分发" }
   - { inv: A5, q: Q3, status: n/a, reason: "版本号唯一：tag 与包清单版本一一对应，不存在并行版本号" }
-  - { inv: A5, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "过期版本无 EOL 标记，用户可能继续用已废弃版本" }
+  - { inv: A5, q: Q4, status: covered, rule: OS14 }
   - { inv: A5, q: Q5, status: n/a, reason: "由 OS5 的版本条目比对承担" }
   - { inv: A5, q: Q6, status: n/a, reason: "版本无「回退」语义" }
   - { inv: A5, q: Q7, status: n/a, reason: "变更记录本应持续增长" }
@@ -50,12 +50,12 @@ cells:
   - { inv: A6, q: Q3, status: n/a, reason: "权限声明唯一：只在 skill.yaml 声明一次，不在多处重复" }
   - { inv: A6, q: Q4, status: n/a, reason: "权限随版本重声明" }
   - { inv: A6, q: Q5, status: n/a, reason: "由 OS6 静态检查承担" }
-  - { inv: A6, q: Q6, status: pending, owner: wenjie, due: "2027-01-31", gap: "无「干净卸载/回滚」要求：装坏了可能卸不掉" }
+  - { inv: A6, q: Q6, status: covered, rule: OS15 }
   - { inv: A6, q: Q7, status: n/a, reason: "安全项不设上限：密钥与绝对路径应清零，不是「控制在 N 条以内」" }
   - { inv: A7, q: Q1, status: covered, rule: OS7 }
   - { inv: A7, q: Q2, status: n/a, reason: "公开依赖天然可达" }
   - { inv: A7, q: Q3, status: n/a, reason: "依赖清单唯一：依赖只在 package.json 声明，不在代码里隐式引入" }
-  - { inv: A7, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "依赖安全更新（漏洞/过期）未检" }
+  - { inv: A7, q: Q4, status: covered, rule: OS16 }
   - { inv: A7, q: Q5, status: n/a, reason: "由 OS7 声明比对承担" }
   - { inv: A7, q: Q6, status: n/a, reason: "依赖无「回退」语义" }
   - { inv: A7, q: Q7, status: covered, rule: CH3 }

@@ -30,3 +30,9 @@ npm run check      # 自举判定：本块不得为自己定义例外（BOOT-1�
 ## 许可
 
 MIT，见 [LICENSE](LICENSE)。
+
+## 卸载
+
+```bash
+rm -rf node_modules dist
+```

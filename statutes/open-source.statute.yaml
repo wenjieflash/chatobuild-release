@@ -71,3 +71,15 @@ rules:
     statement: README 里出现的命令必须真的存在；文档说能跑、实际跑不了，比没有文档更坏。
     covers: [A4]
     testable: 抽取 README 中的 npm run <脚本> 与 node scripts/<文件>，逐一验证在 package.json / 文件系统中存在；且至少能抽出一条命令。
+  - id: OS14
+    statement: 废弃状态必须显式表达：声明了 EOL 的版本必须指向继任版本，且当前版本不得同时标为 EOL。
+    covers: [A5]
+    testable: PROJECT.yaml 必须显式声明 eol（可为空数组）；每条 eol 必须有 supersededBy 且版本号与继任者都出现在 CHANGELOG；当前版本出现在 eol 即拒。
+  - id: OS15
+    statement: 必须写明如何干净卸载；装得进去、卸不干净的东西，不该给外部用。
+    covers: [A6]
+    testable: README 必须含「卸载/移除/uninstall」段落且给出可执行命令；块内不得留运行时状态文件。
+  - id: OS16
+    statement: 依赖必须有版本下界与安全策略；写 * 或 latest 等于把安全性交给未来的某次安装。
+    covers: [A7]
+    testable: PROJECT.yaml 必须声明 depsPolicy；每个依赖必须带下界（不接受 */latest/x），不得使用本地/私有来源；零依赖块须显式声明 zero-dependency。
