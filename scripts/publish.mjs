@@ -42,12 +42,10 @@ const hasIdent = ident.ok && nameOk.ok && !!ident.out;
 console.log(`${hasIdent ? "PASS" : "FAIL"}  git 身份已配置${hasIdent ? `（${nameOk.out} <${ident.out}>）` : "：git tag -a 需要 committer，缺失会导致只推分支不打 tag"}`);
 
 // ── 前置 3：除渠道外的门全绿 ──────────────────────────────────────────
-const gateResults = [];
-for (const g of ["check-block", "check-decomposition", "check-grid", "check-oss"]) {
-  const r = tryRun(process.execPath, [join("scripts", `${g}.mjs`)]);
-  gateResults.push([g, r.ok]);
-  console.log(`${r.ok ? "PASS" : "FAIL"}  ${g}`);
-}
+// 不硬编码门名：跑本块自己的 audit（各块门数不同）
+const auditCmd = pkg.scripts?.audit;
+const audit = auditCmd ? tryRun("sh", ["-c", auditCmd]) : { ok: false, err: "package.json 缺 scripts.audit" };
+console.log(`${audit.ok ? "PASS" : "FAIL"}  npm run audit${audit.ok ? "" : `：${audit.err?.split("\n")[0] ?? ""}`}`);
 
 // ── 前置 4：远端可达 ──────────────────────────────────────────────────
 let reach = { ok: false };
@@ -70,7 +68,7 @@ console.log(`  4) 重跑 check-release，确认 CH1 转绿并可生成 release m
 
 const blockers = [];
 if (!clean) blockers.push("工作区有未提交改动");
-for (const [g, ok] of gateResults) if (!ok) blockers.push(`${g} 未通过`);
+if (!audit.ok) blockers.push("npm run audit 未通过");
 if (!hasIdent) blockers.push("git 身份未配置：git config user.name/user.email（建议 repo-local）");
 if (!URL) blockers.push("publish.primary.url 缺失");
 if (!reach.ok) blockers.push(`远端不可达：${reach.err ?? "未知"}（仓库需先由凭据持有者创建）`);
