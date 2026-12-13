@@ -44,6 +44,8 @@ function stripQuotations(text) {
 const hits = [];
 for (const f of walk(ROOT)) {
   if (f.endsWith("check-bootstrap.mjs")) continue; // 检测器不匹配自身
+  // fixtures 是「故意违规的测试数据」，不是声明；与代码围栏同理
+  if (relative(ROOT, f).startsWith("fixtures/")) continue;
   const text = stripQuotations(readFileSync(f, "utf8"));
   for (const re of PATTERNS) {
     const m = text.match(re);
@@ -51,11 +53,10 @@ for (const f of walk(ROOT)) {
   }
 }
 
-console.log("BOOT-1 自举条款：本块不得为自身定义例外");
+// 输出契约：PASS/FAIL/SKIP + 检查 id，便于 fixtures 机械比对
 if (hits.length) {
-  console.log(`FAIL  发现 ${hits.length} 处自我豁免声明：`);
-  for (const h of hits) console.log(`  - ${h}`);
+  for (const h of hits) console.log(`FAIL  BOOT-1  自我豁免声明：${h}`);
   console.log("\n按 BOOT-3，例外必须公开且同样适用于同等条件的块；仅适用于本块的例外即违规。");
   process.exit(1);
 }
-console.log("PASS  未发现自我豁免声明");
+console.log(`PASS  BOOT-1  本块未为自身定义例外（扫描 ${walk(ROOT).length} 个文件）`);

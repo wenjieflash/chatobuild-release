@@ -1,0 +1,55 @@
+apiVersion: chatobuild-law/v1
+kind: ConformanceGrid
+version: 1
+lawContract: { block: chatobuild-constitution, version: "0.1.0", articles: [A1, A2, A3, A4, A5, A6, A7], questions: [Q1, Q2, Q3, Q4, Q5, Q6, Q7], questionNames: { Q1: 存在, Q2: 可达, Q3: 唯一, Q4: 现行, Q5: 可验, Q6: 可逆, Q7: 有界 } }
+baseline: { covered: 0, pending: 0, na: 49 }
+cells:
+  - { inv: A1, q: Q1, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A1, q: Q2, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A1, q: Q3, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A1, q: Q4, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A1, q: Q5, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A1, q: Q6, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A1, q: Q7, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A2, q: Q1, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A2, q: Q2, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A2, q: Q3, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A2, q: Q4, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A2, q: Q5, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A2, q: Q6, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A2, q: Q7, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A3, q: Q1, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A3, q: Q2, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A3, q: Q3, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A3, q: Q4, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A3, q: Q5, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A3, q: Q6, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A3, q: Q7, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A4, q: Q1, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A4, q: Q2, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A4, q: Q3, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A4, q: Q4, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A4, q: Q5, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A4, q: Q6, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A4, q: Q7, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A5, q: Q1, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A5, q: Q2, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A5, q: Q3, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A5, q: Q4, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A5, q: Q5, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A5, q: Q6, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A5, q: Q7, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A6, q: Q1, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A6, q: Q2, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A6, q: Q3, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A6, q: Q4, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A6, q: Q5, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A6, q: Q6, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A6, q: Q7, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A7, q: Q1, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A7, q: Q2, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A7, q: Q3, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A7, q: Q4, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A7, q: Q5, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A7, q: Q6, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }
+  - { inv: A7, q: Q7, status: n/a, reason: "样例块：本格不适用，理由为占位说明" }

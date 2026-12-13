@@ -6,13 +6,16 @@
  * 每格必须落 covered / n/a / pending 三态之一，不许留白。
  * pending 不是失败（那是已承认的债），但数量只降不升（棘轮）。
  */
-import { readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "./lib/yaml-lite.mjs";
 import { versionLine } from "./lib/law-version.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ARGS = process.argv.slice(2);
+const RAW = ARGS.find((a) => !a.startsWith("--"));
+const ROOT = RAW ? (isAbsolute(RAW) ? RAW : join(process.cwd(), RAW)) : HERE;
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 const grid = parseYaml(read("grid.yaml"));
 // 不读宪法文件：本块自带 lawContract 快照，保证离线独立运行。
@@ -28,8 +31,12 @@ const QNAME = contract.questionNames ?? Object.fromEntries(QS.map((q) => [q, q])
 
 // 规则 id 全集（从法条里收集）
 const ruleIds = new Set();
-for (const f of readdirSync(join(ROOT, "statutes")).filter((f) => f.endsWith(".yaml"))) {
-  for (const r of parseYaml(read(join("statutes", f))).rules ?? []) ruleIds.add(r.id);
+// 目标块可能没有 statutes/（例如 fixtures 样本块）：按空规则集处理，不崩
+const statuteDir = join(ROOT, "statutes");
+if (existsSync(statuteDir)) {
+  for (const f of readdirSync(statuteDir).filter((f) => f.endsWith(".yaml"))) {
+    for (const r of parseYaml(read(join("statutes", f))).rules ?? []) ruleIds.add(r.id);
+  }
 }
 
 const fails = [];
@@ -82,10 +89,10 @@ for (const i of INV) {
 }
 const applicable = counts.covered + counts.pending;
 console.log(`\n格数 ${cells.size}/${INV.length * QS.length} · covered ${counts.covered} · pending ${counts.pending} · n/a ${counts["n/a"]}`);
-console.log(`覆盖率（适用格）= ${counts.covered}/${applicable} = ${((counts.covered / applicable) * 100).toFixed(0)}%`);
+console.log(applicable ? `覆盖率（适用格）= ${counts.covered}/${applicable} = ${((counts.covered / applicable) * 100).toFixed(0)}%` : "覆盖率（适用格）= 0/0（全部为 n/a）");
 if (fails.length) {
-  console.log(`\n失败 ${fails.length} 项：`);
-  for (const f of fails) console.log("  - " + f);
+  for (const f of fails) console.log(`FAIL  GRID  ${f}`);
+  console.log(`\n网格不完整：${fails.length} 项问题`);
   process.exit(1);
 }
-console.log("\n网格完整：无留白、三态合法、pending 未超基线。");
+console.log(`PASS  GRID  ${cells.size}/${INV.length * QS.length} 格齐全、三态合法、pending 未超基线`);

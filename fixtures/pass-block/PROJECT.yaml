@@ -1,0 +1,23 @@
+apiVersion: chatobuild/block/v1
+kind: Block
+id: fixture-block
+version: 1.0.0
+layer: L1
+scope: any-project
+owner: wenjie
+license: MIT
+maturity: L1-independently-installable
+openSourceStatus: not-yet
+environment:
+  verified: ["macOS"]
+  unverified: ["Linux"]
+provides:
+  - { id: c1, contract: schema/c1.json, kind: schema }
+requires: []
+distribution: { packageName: "@chatobuild/dsh-fixture", packageJson: package.json, cordisPatch: cordis.patch.yml, skillManifest: skill/skill.yaml, permissions: [fs.read] }
+publish:
+  primary: { id: fixture, url: "git@github.com:wenjieflash/chatobuild-release.git", role: primary, status: planned, verified: false }
+  mirrors:[]
+  installCommand: "git clone <url> && cd <dir> && npm run check"
+  unverifiedChannels: ["fixture：未验证"]
+standalone: { status: planned, entry: bin/x.mjs, note: "fixture" }

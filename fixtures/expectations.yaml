@@ -1,0 +1,21 @@
+apiVersion: chatobuild-law/v1
+kind: FixtureExpectations
+version: 1
+note: >-
+  golden fixtures：门的判定必须与这里的预期逐条一致。
+  多报（门报了不该报的）与漏报（该报的没报）同样算失败。
+networkDependent: [CH1]     # 需要真实网络；--offline 时该项预期由 pass 改为 skip
+
+fixtures:
+  - dir: pass-block
+    gates:
+      check-bootstrap: { expect: pass, ids: [BOOT-1] }
+      check-grid:      { expect: pass, ids: [GRID] }
+      check-oss:       { expect: pass, ids: [OS1, OS2, OS3, OS4, OS5, OS6, OS7] }
+      check-release:   { expect: pass, ids: [CH0, CH1, CH2, CH3, CH4, CH5] }
+  - dir: fail-block
+    gates:
+      check-bootstrap: { expect: fail, failIds: [BOOT-1] }
+      check-grid:      { expect: fail, failIds: [GRID], mustContain: ["留白格：A7·Q7"] }
+      check-oss:       { expect: fail, failIds: [OS2, OS4, OS5, OS6] }
+      check-release:   { expect: fail, failIds: [CH1, CH3] }

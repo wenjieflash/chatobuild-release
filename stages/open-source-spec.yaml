@@ -221,6 +221,13 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G1-2
+    at: "2026-12-13"
+    evidence: >-
+      fixtures/pass-block 与 fail-block + expectations.yaml；npm run fixtures 8/8 一致（在线与离线两种模式）。
+      变异测试三例均被抓：给 pass-block 加 fs.write → 报「期望全绿实际失败 OS6」；
+      删 fail-block 豁免声明 → 报「漏报 BOOT-1」；删 pass-block README → 报「期望全绿实际失败 OS4,OS6」。
+      四道门输出契约统一为 PASS/FAIL/SKIP + 检查 id，否则无法机械比对。
   - id: G0-3
     at: "2026-12-13"
     evidence: >-
