@@ -15,7 +15,7 @@
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse as parseYaml } from "./lib/yaml-lite.mjs";
+import { parse as parseYaml, parseAudited } from "./lib/yaml-lite.mjs";
 import { lawIdentity } from "./lib/law-version.mjs";
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,7 +56,28 @@ function countRulesOnDisk(root) {
   }
 })();
 
-// ── 2) 门覆盖（仅对有 fixtures 的块）─────────────────────────────────
+// ── 2) 解析完整性：每一行都必须被解析器交代 ───────────────────────────
+(function parseIntegrity() {
+  const roots = [".", "statutes", join("corpus", "statutes"), "fixtures", "stages"];
+  const files = [];
+  for (const r of roots) {
+    const dir = join(ROOT, r);
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".yaml"))) files.push(join(r, f));
+  }
+  if (files.length === 0) return emit("JD8c", "SKIP", "无 YAML 文件");
+  const bad = [];
+  for (const rel of files) {
+    const { dropped, ignored } = parseAudited(readFileSync(join(ROOT, rel), "utf8"));
+    if (dropped.length || ignored.length) {
+      bad.push(`${rel}（丢弃 ${dropped.length} · 忽略 ${ignored.length}；首处第 ${(dropped[0] ?? ignored[0]).line} 行）`);
+    }
+  }
+  if (bad.length === 0) emit("JD8c", "PASS", `${files.length} 个 YAML 文件逐行交代完整，零丢弃零忽略`);
+  else emit("JD8c", "FAIL", `解析器静默丢内容：${bad.join("; ")}`);
+})();
+
+// ── 3) 门覆盖（仅对有 fixtures 的块）─────────────────────────────────
 (function gateCoverage() {
   const fx = join(ROOT, "fixtures", "expectations.yaml");
   const scriptsDir = join(ROOT, "scripts");

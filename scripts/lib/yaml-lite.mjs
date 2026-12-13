@@ -6,8 +6,25 @@
  * 为防「解析器本身说谎」，check-block.mjs 会先断言解析结果的关键字段存在。
  */
 export function parse(text) {
+  return parseAudited(text).value;
+}
+
+/**
+ * 带审计的解析：额外返回「未被消费的行」。
+ *
+ * 起因：`- >-`（列表项块标量）不被支持时，`>-` 被当字符串、后续缩进行被逐行丢弃，
+ * 整个文档后半段静默消失（L2-06 的 7 条法条 + 49 格网格曾因此不存在），而所有门报绿。
+ *
+ * 判据从「数条目」换成「逐行交代」：解析器必须吃掉每一行非空、非注释的内容。
+ * 没被吃掉的，就是被静默丢弃的。
+ */
+export function parseAudited(text) {
   const lines = text.split("\n").map((l) => l.replace(/\s+$/, "")).filter((l) => l && !l.trimStart().startsWith("#"));
   let i = 0;
+  const used = new Set();      // 被解析器消费的行号
+  const ignored = [];          // 被消费但内容被丢弃的行（更隐蔽）
+  const noteIgnored = (n) => { if (!ignored.some((x) => x.line === n + 1)) ignored.push({ line: n + 1, text: lines[n] }); };
+  const mark = (n) => used.add(n);
   // 标量类型化：null / true / false / number；引号内一律保持字符串
   const scalar = (raw) => {
     const s = raw.trim();
@@ -29,6 +46,10 @@ export function parse(text) {
   // 递归解析 flow 结构：{k: v, k2: [a, b]} / [a, {b: c}] / 标量
   const parseFlow = (src) => {
     let i = 0;
+  const used = new Set();      // 被解析器消费的行号
+  const ignored = [];          // 被消费但内容被丢弃的行（更隐蔽）
+  const noteIgnored = (n) => { if (!ignored.some((x) => x.line === n + 1)) ignored.push({ line: n + 1, text: lines[n] }); };
+  const mark = (n) => used.add(n);
     const skipSep = () => { while (i < src.length && /[\s,]/.test(src[i])) i++; };
     const quoted = (q) => { i++; let out = ""; while (i < src.length && src[i] !== q) out += src[i++]; i++; return out; };
     const bare = () => { let out = ""; while (i < src.length && !/[,\]}]/.test(src[i])) out += src[i++]; return scalar(out); };
@@ -58,21 +79,21 @@ export function parse(text) {
           // 列表项里的块标量（- >- / - |）：此前未处理，会把 ">-" 当字符串、
           // 并把后续缩进行静默丢弃，导致整个文档后半段消失（2026-12-13 修）
           const kind = rest.trim()[0];
-          i++;
+          mark(i++);
           const buf = [];
           while (i < lines.length) {
             const ind = lines[i].search(/\S/);
             if (ind <= indent) break;
             buf.push(lines[i].trim());
-            i++;
+            mark(i++);
           }
           arr.push(kind === ">" ? buf.join(" ") : buf.join("\n"));
         } else if (rest.trimStart().startsWith("{") || rest.trimStart().startsWith("[")) {
           arr.push(parseFlow(rest));
-          i++;
+          mark(i++);
         } else {
           arr.push(unquote(rest));
-          i++;
+          mark(i++);
         }
       }
       return arr;
@@ -81,11 +102,11 @@ export function parse(text) {
     while (i < lines.length && lines[i].startsWith(" ".repeat(indent)) && !lines[i].trimStart().startsWith("- ")) {
       const line = lines[i];
       const m = /^([\w-]+):\s*(.*)$/.exec(line.trim());
-      if (!m) { i++; continue; }
+      if (!m) { noteIgnored(i); mark(i++); continue; }
       const [, key, rawValRaw] = m;
       // 键后只有注释 → 视为空值（后续是块），否则 "# 说明" 会被当成字符串值
       const rawVal = rawValRaw.trim().startsWith("#") ? "" : rawValRaw;
-      i++;
+      mark(i++);
       // 块标量：> / >- / | / |- （折叠 / 字面）
       if (/^[>|][-+]?$/.test(rawVal.trim())) {
         const kind = rawVal.trim()[0];
@@ -95,7 +116,7 @@ export function parse(text) {
           const ind = ln.search(/\S/);
           if (ind <= indent) break;
           buf.push(ln.trim());
-          i++;
+          mark(i++);
         }
         obj[key] = kind === ">" ? buf.join(" ") : buf.join("\n");
         continue;
@@ -113,5 +134,9 @@ export function parse(text) {
     return obj;
   }
   const result = parseBlock(0);
-  return result ?? {};
+  const dropped = [];
+  for (let n = 0; n < lines.length; n++) {
+    if (!used.has(n)) dropped.push({ line: n + 1, text: lines[n] });
+  }
+  return { value: result ?? {}, dropped, ignored };
 }
