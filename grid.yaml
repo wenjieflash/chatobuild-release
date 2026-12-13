@@ -8,7 +8,7 @@ lawContract:                 # 它所依附的宪法契约（快照；跨块一�
   questions: [Q1, Q2, Q3, Q4, Q5, Q6, Q7]
   questionNames: { Q1: 存在, Q2: 可达, Q3: 唯一, Q4: 现行, Q5: 可验, Q6: 可逆, Q7: 有界 }
 note: 49 格 = 7 不变量 × 7 违反性提问。每格必须落三态之一，不许留白（宪法 derivationProcedure）。
-baseline: { covered: 12, pending: 10, na: 27 }   # 棘轮：pending 只降不升
+baseline: { covered: 14, pending: 8, na: 27 }   # 棘轮：pending 只降不升
 cells:
   - { inv: A1, q: Q1, status: covered, rule: OS1 }
   - { inv: A1, q: Q2, status: covered, rule: CH1 }
@@ -27,8 +27,8 @@ cells:
   - { inv: A3, q: Q1, status: covered, rule: OS3 }
   - { inv: A3, q: Q2, status: covered, rule: OS7 }
   - { inv: A3, q: Q3, status: n/a, reason: "单一自检入口，天然唯一" }
-  - { inv: A3, q: Q4, status: pending, owner: wenjie, due: "2027-01-31", gap: "自检未与 CI 挂钩，可能腐烂成摆设" }
-  - { inv: A3, q: Q5, status: pending, owner: wenjie, due: "2027-01-31", gap: "门本身可被审计性未要求：门是否开源、可读、可替换" }
+  - { inv: A3, q: Q4, status: covered, rule: GATE-CI }
+  - { inv: A3, q: Q5, status: covered, rule: GATE-LOCK }
   - { inv: A3, q: Q6, status: n/a, reason: "判定无「回退」语义" }
   - { inv: A3, q: Q7, status: n/a, reason: "判定入口数量固定为 1" }
   - { inv: A4, q: Q1, status: covered, rule: OS4 }

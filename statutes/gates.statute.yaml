@@ -1,0 +1,27 @@
+apiVersion: chatobuild-law/v1
+kind: Statute
+id: release.gates
+title: 门可信律
+status: accepted
+covers: [A3]
+purpose: >-
+  回答「这个判定器凭什么可信」。OS 律管的是「块够不够格」，本律管的是
+  「做出该结论的判定器本身是否可审计、是否一直在跑」。
+derivation: >-
+  若判定器不可信，则所有「通过」都退化为作者自述（A3 的原始违反）。
+  而判定器的可信不来自它写得好，来自两件事：它的判定可被独立复算，
+  以及它的每一次变更都不可静默。
+
+rules:
+  - id: GATE-LOCK
+    statement: 门脚本必须与哈希锁一一对应；哈希不符、或存在未登记的门脚本，一律拒绝。
+    covers: [A3]
+    testable: 改动任一门脚本而不重新生成锁 → 判定失败并指名文件；塞入未登记的门脚本 → 同样失败。
+  - id: GATE-CI
+    statement: 门必须在每次提交自动运行；绿是执行结果，不是人的记忆。
+    covers: [A3]
+    testable: 仓库缺少 CI 配置、或 CI 未覆盖全部门 → 违规。
+  - id: GATE-FIXTURE
+    statement: 门自身必须有测试；给定合格与不合格样本，判定必须逐条正确，多报与漏报同样算失败。
+    covers: [A3]
+    testable: 缺少 fixtures、或变异样本后门未报错、或预期与实际不一致 → 违规。
