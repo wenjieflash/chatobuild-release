@@ -1,0 +1,128 @@
+{
+  "apiVersion": "chatobuild-law/v1",
+  "kind": "ReleaseManifest",
+  "block": "chatobuild-release",
+  "version": "0.1.0",
+  "tag": "v0.1.0",
+  "tarball": {
+    "name": "dsh-release-0.1.0.tar.gz",
+    "sha256": "e43714e074a8133af17aca3cc2b34dba0e08511d96fb7f1539a1fb8f80b81c45"
+  },
+  "files": [
+    {
+      "path": ".gitignore",
+      "sha256": "58aea3d6b4b0f8799c1e00c3b023898516997f6369ee8e13d8d4b4215f70a62b"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "89037b79ce7203f635ea284eb2781720e85cb0f1c3c877913834331ca73355b3"
+    },
+    {
+      "path": "cordis.patch.yml",
+      "sha256": "e7b29c8ca7bca30a3074f3fa62d619b66a79e61aae0de2696c36bbe86d50195a"
+    },
+    {
+      "path": "docs/STAGE-open-source-spec.md",
+      "sha256": "c31e07f904674eece947e18ed08ad3a3c6d1786d8b7ae8240ff5401b51937a9b"
+    },
+    {
+      "path": "grid.yaml",
+      "sha256": "247ed5043c13258bd4a248d4ab7c226df236bb67c96da502f0cca1fb795d7bcd"
+    },
+    {
+      "path": "index.js",
+      "sha256": "650b98afd84aa8ad7f22d0eca87a58e96cb8ca866976796e4d4ee2a0e1362309"
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "e24b50ff29bf7b0dbbe7fdd3a958c867a8cd921fcfe76e56900416e0e58a7608"
+    },
+    {
+      "path": "package.json",
+      "sha256": "39c406a6012cba0310ee215542cd12e2c4d74c5fa7e3cd179aebc4aea03573dd"
+    },
+    {
+      "path": "PROJECT.yaml",
+      "sha256": "70a4b99344f80506165bbc75ebf3b4b8a65c51c7a85068a76268ae9388e1c9d9"
+    },
+    {
+      "path": "README.md",
+      "sha256": "4112f3ee0a2bedb68841d545c27a2ff60c347cdeabbeab81e1a3da74c34019ff"
+    },
+    {
+      "path": "schema/release.manifest.v1.json",
+      "sha256": "25248982d8e93205169d6959c27c7d47e2bed783f41c7c2ab4328be054c0f731"
+    },
+    {
+      "path": "scripts/check-bootstrap.mjs",
+      "sha256": "a2d1b256f5b88f87ab21dcfe230c0319155ad4044f6be65a3d09e2c3626f1431"
+    },
+    {
+      "path": "scripts/check-grid.mjs",
+      "sha256": "9617a2d98d7d6ca2959ae7e50ac46ad3f0686b8defa8ab1f5b87832000dfe531"
+    },
+    {
+      "path": "scripts/check-oss.mjs",
+      "sha256": "ebcd0531265ebd1cd1ed34318230ac10e391db30def7524eb34b34eaeded84fb"
+    },
+    {
+      "path": "scripts/check-release.mjs",
+      "sha256": "ba78dc5f85efa08e95dae5d8baf90cbdb32dd65818978bfd2072c404e6eca3f4"
+    },
+    {
+      "path": "scripts/lib/law-version.mjs",
+      "sha256": "4a993b5622730e2b0cfe1bd7156afa874970f5988dd323a4d1c06bef56f06d99"
+    },
+    {
+      "path": "scripts/lib/yaml-lite.mjs",
+      "sha256": "0df1b50e5f1f37c231b9cf0fa4209df72328b2b36e04a55832a6dd5a15c5c7c2"
+    },
+    {
+      "path": "scripts/make-manifest.mjs",
+      "sha256": "f582b75bed65e518763b657f2e74676cce796280ab52470f5863fa91a063575e"
+    },
+    {
+      "path": "scripts/publish.mjs",
+      "sha256": "052088c668a9c4511a626703685692e35677f5d1fefee395799d1b54df12d9a3"
+    },
+    {
+      "path": "scripts/render-stage.mjs",
+      "sha256": "a1df08b1d71d9aee03f72639e53eaec7a251a0586bf9b22130f4322f64a6de3c"
+    },
+    {
+      "path": "skill/SKILL.md",
+      "sha256": "04fc5562beacaecdad8d2eedc98671ddff38e33a00d39a3f3b5c84d07977b88a"
+    },
+    {
+      "path": "skill/skill.yaml",
+      "sha256": "c5cf3f0b737435475176dcea70668c9f9027e451445d9ffd8a863e15718f800a"
+    },
+    {
+      "path": "stages/open-source-spec.yaml",
+      "sha256": "3fc876d62c10f9e724e2a38b5f553f602ba4813e715c4b4b678e752a4b971589"
+    },
+    {
+      "path": "statutes/bootstrap.statute.yaml",
+      "sha256": "608ba71ae76d2d4c1f159cdf6b35f811d670148447b486c2f0716687c49a105e"
+    },
+    {
+      "path": "statutes/open-source.statute.yaml",
+      "sha256": "55370947c328e3e63eff75b71b0a5f97f4073b12c32559b89042b6d95c21f8c1"
+    },
+    {
+      "path": "statutes/release-channels.statute.yaml",
+      "sha256": "fb37eccfa2a50818df0c713d3fd7b807fc79ffd1b5c8a70b497e7e6126de834e"
+    }
+  ],
+  "channels": [
+    {
+      "id": "github-wenjieflash",
+      "role": "primary",
+      "url": "git@github.com:wenjieflash/chatobuild-release.git",
+      "tag": "v0.1.0",
+      "tarballSha256": "e43714e074a8133af17aca3cc2b34dba0e08511d96fb7f1539a1fb8f80b81c45",
+      "verified": false
+    }
+  ],
+  "crossChannelCompare": "local-done"
+}
