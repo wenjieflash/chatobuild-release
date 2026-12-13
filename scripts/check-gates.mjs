@@ -81,17 +81,22 @@ function gatePin(root) {
   if (String(proj.openSourceStatus ?? "") !== "published") return { state: "PASS", detail: "未发布，不要求钉住" };
   const file = join(root, "docs", "EXTERNAL-REVIEW.md");
   if (!existsSync(file)) return { state: "FAIL", detail: "已发布但缺 docs/EXTERNAL-REVIEW.md" };
-  const m = /specTag:\s*(v\d+\.\d+\.\d+)/.exec(readFileSync(file, "utf8"));
+  const text = readFileSync(file, "utf8");
+  const m = /specTag:\s*(v\d+\.\d+\.\d+)/.exec(text);
   if (!m) return { state: "FAIL", detail: "复核记录未钉住规范版本（缺 specTag: vX.Y.Z）" };
   const tag = m[1];
+  // specTag 属于「规范所在的仓库」，不是被判定块的仓库：必须一并声明 specRepo
+  const repoM = /specRepo:\s*(self|\S+)/.exec(text);
+  if (!repoM) return { state: "FAIL", detail: "缺 specRepo：无法知道该 tag 属于哪个仓库（写 self 或规范仓库 URL）" };
+  const specRepo = repoM[1] === "self" ? "origin" : repoM[1];
   if (OFFLINE) return { state: "SKIP", detail: `specTag ${tag}（离线未验证存在性）` };
   try {
-    const out = execFileSync("git", ["ls-remote", "--tags", "origin", tag], {
+    const out = execFileSync("git", ["ls-remote", "--tags", specRepo, tag], {
       cwd: root, encoding: "utf8", stdio: "pipe", timeout: 20000,
       env: { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o ConnectTimeout=10" },
     });
-    if (!out.trim()) return { state: "FAIL", detail: `specTag ${tag} 在远端不存在（引用了未发布的规范）` };
-    return { state: "PASS", detail: `specTag ${tag} 已在远端` };
+    if (!out.trim()) return { state: "FAIL", detail: `specTag ${tag} 在 ${specRepo} 不存在（引用了未发布的规范）` };
+    return { state: "PASS", detail: `specTag ${tag} 在 ${specRepo} 存在` };
   } catch (e) {
     return { state: "SKIP", detail: `specTag ${tag}：无法验证远端（${String(e.message).split("\n")[0]}）` };
   }

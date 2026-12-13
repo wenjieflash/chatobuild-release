@@ -7,6 +7,7 @@
 
 ```
 specTag: v0.2.0
+specRepo: self
 ```
 
 本次复核以 chatobuild-release 的 `v0.2.0`（已批准发布版）为准；

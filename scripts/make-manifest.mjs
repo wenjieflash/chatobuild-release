@@ -12,7 +12,9 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const RAW = process.argv.slice(2).find((a) => !a.startsWith("--"));
+const ROOT = RAW ? (RAW.startsWith("/") ? RAW : join(process.cwd(), RAW)) : HERE;
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const tag = `v${pkg.version}`;
 const name = pkg.name.split("/").pop();

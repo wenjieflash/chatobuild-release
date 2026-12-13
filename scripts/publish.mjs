@@ -16,8 +16,11 @@ import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "./lib/yaml-lite.mjs";
 import { versionLine } from "./lib/law-version.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const YES = process.argv.includes("--yes");
+const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ARGS = process.argv.slice(2);
+const YES = ARGS.includes("--yes");
+const RAWARG = ARGS.find((a) => !a.startsWith("--"));
+const ROOT = RAWARG ? (RAWARG.startsWith("/") ? RAWARG : join(process.cwd(), RAWARG)) : HERE;
 const project = parseYaml(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8"));
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const URL = project.publish?.primary?.url;
@@ -42,10 +45,19 @@ const hasIdent = ident.ok && nameOk.ok && !!ident.out;
 console.log(`${hasIdent ? "PASS" : "FAIL"}  git 身份已配置${hasIdent ? `（${nameOk.out} <${ident.out}>）` : "：git tag -a 需要 committer，缺失会导致只推分支不打 tag"}`);
 
 // ── 前置 3：除渠道外的门全绿 ──────────────────────────────────────────
-// 不硬编码门名：跑本块自己的 audit（各块门数不同）
+// 1) 目标块自检（各块门数不同，跑它自己的 audit）
 const auditCmd = pkg.scripts?.audit;
 const audit = auditCmd ? tryRun("sh", ["-c", auditCmd]) : { ok: false, err: "package.json 缺 scripts.audit" };
-console.log(`${audit.ok ? "PASS" : "FAIL"}  npm run audit${audit.ok ? "" : `：${audit.err?.split("\n")[0] ?? ""}`}`);
+console.log(`${audit.ok ? "PASS" : "FAIL"}  npm run audit（目标块自检）${audit.ok ? "" : `：${audit.err?.split("\n")[0] ?? ""}`}`);
+
+// 2) 规范判定：用本块（规范所在块）的判定器指向目标块 —— 自检通过 ≠ 够格发布
+const judge = [];
+for (const g of ["check-oss.mjs", "check-release.mjs", "check-bootstrap.mjs", "check-gates.mjs"]) {
+  const r = tryRun(process.execPath, [join(HERE, "scripts", g), ROOT]);
+  judge.push([g, r.ok]);
+  console.log(`${r.ok ? "PASS" : "FAIL"}  规范判定 ${g.replace(".mjs", "")}`);
+}
+const judgeOk = judge.every(([, ok]) => ok);
 
 // ── 前置 4：远端可达 ──────────────────────────────────────────────────
 let reach = { ok: false };
@@ -68,7 +80,8 @@ console.log(`  4) 重跑 check-release，确认 CH1 转绿并可生成 release m
 
 const blockers = [];
 if (!clean) blockers.push("工作区有未提交改动");
-if (!audit.ok) blockers.push("npm run audit 未通过");
+if (!audit.ok) blockers.push("目标块 npm run audit 未通过");
+if (!judgeOk) blockers.push(`规范判定未通过：${judge.filter(([, ok]) => !ok).map(([g]) => g).join(", ")}`);
 if (!hasIdent) blockers.push("git 身份未配置：git config user.name/user.email（建议 repo-local）");
 if (!URL) blockers.push("publish.primary.url 缺失");
 if (!reach.ok) blockers.push(`远端不可达：${reach.err ?? "未知"}（仓库需先由凭据持有者创建）`);
@@ -98,7 +111,7 @@ console.log(`✓ 已推送 ${branch}`);
 if (!tagExists) run("git", ["tag", "-a", TAG, "-m", `release ${TAG}`]);
 run("git", ["push", "origin", TAG]);
 console.log(`✓ 已推送 ${TAG}`);
-const after = tryRun(process.execPath, [join("scripts", "check-release.mjs")]);
+const after = tryRun(process.execPath, [join(HERE, "scripts", "check-release.mjs"), ROOT]);
 console.log("\n--- 发布门复检 ---");
 console.log(after.ok ? after.out : after.err);
 process.exit(after.ok ? 0 : 1);
