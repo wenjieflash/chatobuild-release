@@ -5,3 +5,9 @@
 ```bash
 npm run check
 ```
+
+## 环境与兼容
+
+- 已验证：macOS
+- 未验证：Linux
+- 版本 1.0.0

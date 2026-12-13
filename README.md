@@ -24,7 +24,7 @@ npm run check      # 自举判定：本块不得为自己定义例外（BOOT-1�
 ## 环境与兼容
 
 - 已验证：macOS 26 · Node 25.9.0
-- 未验证：Linux / Windows / Node < 22
+- 未验证：Linux / Windows / Node < 22 / 任何非本机 shell 环境
 - 版本 0.x：**未承诺兼容**
 
 ## 许可

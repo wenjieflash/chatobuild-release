@@ -59,3 +59,7 @@ rules:
     statement: 契约数量必须有显式预算；超预算即拒。新增契约必须动预算——动预算是显式动作，不是顺手加个文件。
     covers: [A1]
     testable: PROJECT.yaml 必须声明 contractBudget（正整数）；对外契约声明数不得超过预算；未声明即拒。
+  - id: OS11
+    statement: 未验证项必须出现在读者看得见的地方（README），并与清单一致；只写在清单里的未验证项，等于没说。
+    covers: [A2]
+    testable: README 须含「未验证」表述，且环境矩阵中每一项未验证环境的标识都在 README 出现；缺一即拒。

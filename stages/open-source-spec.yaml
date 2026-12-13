@@ -221,6 +221,13 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G2-3
+    at: "2026-12-13"
+    evidence: >-
+      OS11「未验证项必须展示给读者」：README 须含「未验证」表述，且 environment.unverified
+      每一项标识都要在 README 出现（本块 3 项全展示，且顺手补齐了 README 缺失的
+      「任何非本机 shell 环境」一项——门当场抓出清单与文档不一致）。
+      fail-block 用「快速开始 25 行 + 无环境矩阵」触发 OS4 与 OS11，两者各自成立、互不遮蔽。
   - id: G2-2
     at: "2026-12-13"
     evidence: >-

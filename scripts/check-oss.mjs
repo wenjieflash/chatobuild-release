@@ -178,6 +178,19 @@ t("OS10", "契约数量不超预算（A1）", () => {
   return `${n}/${budget}`;
 });
 
+t("OS11", "未验证项必须展示给读者（A2）", () => {
+  assert(readme, "缺 README：未验证项无处展示");
+  const unv = project.environment?.unverified ?? [];
+  assert(unv.length > 0, "environment.unverified 为空：无从展示");
+  assert(/未验证/.test(readme), "README 未出现「未验证」表述");
+  const missing = unv.filter((u) => {
+    const key = String(u).split(/[\s(/]/)[0];
+    return key && !readme.includes(key);
+  });
+  assert(missing.length === 0, `README 未展示未验证项：${missing.join(", ")}`);
+  return `展示 ${unv.length} 项未验证环境`;
+});
+
 const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
 for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);
