@@ -25,6 +25,7 @@ export const STEPS = [
   { id: "AUTH", script: "check-authority.mjs", args: [], label: "主体与授权" },
   { id: "COMPAT", script: "check-compat.mjs", args: [], label: "契约级兼容（V5）" },
   { id: "COVERAGE", script: "check-coverage.mjs", args: ["--self-test"], label: "判据覆盖（JD8）" },
+  { id: "SINGLESRC", script: "check-single-source.mjs", args: [], label: "单一来源" },
   { id: "VERSION", script: "check-version.mjs", args: [], label: "版本递增（V1）" },
 ];
 

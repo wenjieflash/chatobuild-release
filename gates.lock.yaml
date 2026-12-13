@@ -10,6 +10,7 @@ entries:
   - { path: scripts/check-gates.mjs, sha256: 757b43551e17a2a387b2a785ce3b09c3464316924b886529dea34940fc104e40 }
   - { path: scripts/check-oss.mjs, sha256: 0fb7cf262c1c1da977f26a1ba3c9c13e14a617fc76924806db0b474cd64871c9 }
   - { path: scripts/check-release.mjs, sha256: da83842edf87143ce86b3c8a3175fb5ffdadc97289659887f4c2fe0809c3396b }
+  - { path: scripts/check-single-source.mjs, sha256: 7dfb61b9e40240fc8e99bb0d0a821ef90ec3cb5d2e73c02b9485cfb3747875bf }
   - { path: scripts/check-version.mjs, sha256: fda4c45b86034f86980ce01cfcee1546d053cc0f946caea17273b7cb63bf0649 }
   - { path: scripts/lib/law-version.mjs, sha256: d5ba1538b95bbeb726a7219e1aa7860219ff6bdedc303c21e3194a323dfc21f9 }
   - { path: scripts/lib/yaml-lite.mjs, sha256: 967acb944065c182c26b9a0b2e85bf593fe123303e42fe32ebff491c936805a5 }
@@ -17,5 +18,5 @@ entries:
   - { path: scripts/make-manifest.mjs, sha256: c1fbc016f188bc73abf2849ae7b62a0e4ec452ea20c8fee5dbbd90d07d83caf4 }
   - { path: scripts/make-self-assay.mjs, sha256: c68facf889b276e2214d7a1d1ee79c9cd083d6b48000a9e4822d532e4aaa60e7 }
   - { path: scripts/publish.mjs, sha256: e39d07aa79120ff9a3d13205cb0023ef8b5e45e2e55e4a6ca21fe0ef3bfa3dce }
-  - { path: scripts/run-audit.mjs, sha256: a1d91644919f698483e8ba10f8e474edbfd11f708686f63d3fb605b183b540c7 }
+  - { path: scripts/run-audit.mjs, sha256: b1e692796819ab64df618f5e8d17ea6559e8d18baf7de910279682f4b9582e39 }
   - { path: scripts/run-fixtures.mjs, sha256: ad94e0c9251045a43758e9cbd7339b4371320612d06c7650dcc1f48c76559049 }
