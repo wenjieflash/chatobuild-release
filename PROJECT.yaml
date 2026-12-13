@@ -7,6 +7,11 @@ scope: any-project
 owner: wenjie
 license: MIT
 lawContractRevision: "0.1.0"   # 依附的宪法版本（快照）
+capabilities:              # A3/OS17：权限能力（非接口能力）
+  - judge-blocks           # 判定其他块是否够格开源
+  - plan-release           # 产出发布计划（不含批准）
+authorizations:            # 授权记录：must be granted by a human
+  - { grantee: chatobuild-release, grantedBy: wenjie, scope: [judge-blocks, plan-release], grantedAt: "2026-12-13", basis: "P1 人授予；所有者在本会话中指示用该规范判定 converge 等块", recordedBy: "lead（转录，待所有者确认）" }
 depsPolicy: zero-dependency（无第三方依赖，无供应链面）
 eol: []
 contractBudget: 12          # A1·Q7：对外契约数量预算，新增契约须显式调整

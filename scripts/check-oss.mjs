@@ -272,6 +272,20 @@ t("OS16", "依赖有下界与安全策略（A7）", () => {
   return `${names.length} 个依赖均有下界`;
 });
 
+t("OS17", "声明 ⊆ 授权（A3）", () => {
+  const caps = project.capabilities;
+  const auths = project.authorizations;
+  assert(Array.isArray(caps), "PROJECT.yaml 未显式声明 capabilities（权限能力清单，可为空数组）");
+  assert(Array.isArray(auths), "PROJECT.yaml 未显式声明 authorizations（授权记录，可为空数组）");
+  if (caps.length === 0) return "未声明任何权限能力 · 授权记录 " + auths.length + " 条";
+  const covered = new Set(auths.flatMap((a) => a.scope ?? []));
+  const missing = caps.filter((c) => !covered.has(c));
+  assert(missing.length === 0, `以下权限能力无授权记录：${missing.join(", ")}（块不得自我授权）`);
+  const bad = auths.filter((a) => !a.grantedBy || /^(块|block|ai|系统|system)$/i.test(String(a.grantedBy)));
+  assert(bad.length === 0, `授权人必须是人：${bad.map((a) => a.grantedBy).join(", ")}`);
+  return `${caps.length} 项能力均有授权（授权人 ${[...new Set(auths.map((a) => a.grantedBy))].join("/")}）`;
+});
+
 const w = Math.max(...results.map(([id, n]) => id.length + n.length + 1));
 for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);

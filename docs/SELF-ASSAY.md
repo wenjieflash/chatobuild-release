@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — 改内容请改规范或门，然后运行 node scripts/make-self-assay.mjs -->
 # 自我判定（固定点）
 
-> 版本 `0.3.2` · 法规身份 `law 0.1.0 · rules fef7f38b7b05 (30 条) · gates dba071019d8d (14 个执行器)`
+> 版本 `0.3.2` · 法规身份 `law 0.1.0 · rules e7f43f82f967 (31 条) · gates 58399cc17512 (14 个执行器)`
 
 ## 这份文件是什么
 
@@ -15,10 +15,10 @@
 |---|---|---|---|
 | `BOOT` | 自举条款 | PASS | PASS 1 |
 | `GRID` | 合规网格 | PASS | PASS 1 |
-| `OSS` | 开源就绪 | PASS | PASS 15 |
+| `OSS` | 开源就绪 | PASS | PASS 16 |
 | `CH` | 发布渠道 | PASS | PASS 6 |
 | `FIXTURE` | 门自身的测试 | PASS | PASS 12 |
-| `GATE` | 门锁与篡改 | PASS | PASS 2 · SKIP 1 |
+| `GATE` | 门锁与篡改 | PASS | PASS 3 |
 | `STAGE` | 阶段视图同步 | PASS | PASS 0 |
 
 **VERDICT: PASS**

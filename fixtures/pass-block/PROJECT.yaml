@@ -13,6 +13,8 @@ environment:
   validDays: 3650
   verified: ["macOS"]
   unverified: ["Linux"]
+capabilities: []
+authorizations: []
 depsPolicy: zero-dependency
 eol: []
 contractBudget: 6

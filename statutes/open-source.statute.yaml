@@ -89,3 +89,11 @@ rules:
     statement: 依赖必须有版本下界与安全策略；写 * 或 latest 等于把安全性交给未来的某次安装。
     covers: [A7]
     testable: PROJECT.yaml 必须声明 depsPolicy；每个依赖必须带下界（不接受 */latest/x），不得使用本地/私有来源；零依赖块须显式声明 zero-dependency。
+  - id: OS17
+    statement: >-
+      声明 ⊆ 授权：块声明的每一项「权限能力」都必须有对应的授权记录，
+      且授权人必须是人——块与 AI 不得自我授权。
+    covers: [A3]
+    testable: >-
+      PROJECT.yaml 必须显式声明 capabilities（可为空数组）与 authorizations（可为空数组）；
+      capabilities 每项须被某条 authorizations[].scope 覆盖；grantedBy 必须是具体的人。
