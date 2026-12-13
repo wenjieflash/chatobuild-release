@@ -40,15 +40,23 @@ export function lawIdentity(at = ROOT) {
       lawRevision = String(proj.lawContractRevision ?? proj.version ?? "unknown");
     } catch { /* 无清单则保持 unknown */ }
   }
-  // 判定块不再持有法条：无 statutes/ 时规则集为空（指纹仍可归属，因 gates 指纹不同）
-  let statuteFiles = [];
-  try {
-    statuteFiles = readdirSync(join(at, "statutes")).filter((f) => f.endsWith(".yaml")).sort();
-  } catch { /* 无 statutes/ 目录属正常 */ }
+  // 法条可能分处多个根：领域法条在 statutes/，基本法在 corpus/statutes/。
+  // 此前只读 statutes/，导致六部基本法（54 条）从未进入指纹——
+  // 那意味着 V1/V2 无法察觉基本法的变更，属严重的归属缺陷（2026-12-13 修正）。
+  const statuteDirs = ["statutes", join("corpus", "statutes")];
+  const statuteFiles = [];
+  for (const dir of statuteDirs) {
+    const full = join(at, dir);
+    if (!existsSync(full)) continue;
+    for (const f of readdirSync(full).filter((x) => x.endsWith(".yaml")).sort()) {
+      statuteFiles.push({ dir, file: f });
+    }
+  }
   const ruleLines = [];
-  for (const f of statuteFiles) {
-    const st = parseYaml(readFileSync(join(at, "statutes", f), "utf8"));
-    for (const r of (st.rules ?? []).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
+  for (const { dir, file: f } of statuteFiles) {
+    const st = parseYaml(readFileSync(join(at, dir, f), "utf8"));
+    // 两种形态都计入：rules（领域法条）与 clauses（基本法）
+    for (const r of [...(st.rules ?? []), ...(st.clauses ?? [])].slice().sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
       ruleLines.push(`${st.id}:${r.id}:${r.statement}`);
     }
   }
