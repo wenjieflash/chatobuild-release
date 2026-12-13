@@ -54,6 +54,19 @@ export function parse(text) {
         if (/^[\w-]+:/.test(rest)) {
           lines[i] = " ".repeat(indent + 2) + rest;
           arr.push(parseBlock(indent + 2));
+        } else if (/^[>|][-+]?\s*$/.test(rest.trim())) {
+          // 列表项里的块标量（- >- / - |）：此前未处理，会把 ">-" 当字符串、
+          // 并把后续缩进行静默丢弃，导致整个文档后半段消失（2026-12-13 修）
+          const kind = rest.trim()[0];
+          i++;
+          const buf = [];
+          while (i < lines.length) {
+            const ind = lines[i].search(/\S/);
+            if (ind <= indent) break;
+            buf.push(lines[i].trim());
+            i++;
+          }
+          arr.push(kind === ">" ? buf.join(" ") : buf.join("\n"));
         } else if (rest.trimStart().startsWith("{") || rest.trimStart().startsWith("[")) {
           arr.push(parseFlow(rest));
           i++;

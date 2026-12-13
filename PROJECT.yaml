@@ -1,7 +1,7 @@
 apiVersion: chatobuild/block/v1
 kind: Block
 id: chatobuild-release
-version: 0.5.2
+version: 0.5.3
 layer: L2D-发布
 scope: any-project
 owner: wenjie
