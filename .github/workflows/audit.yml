@@ -36,3 +36,6 @@ jobs:
 
       - name: 阶段视图与源一致
         run: node scripts/render-stage.mjs --check
+
+      - name: 自我判定记录未过期（固定点）
+        run: node scripts/make-self-assay.mjs --check

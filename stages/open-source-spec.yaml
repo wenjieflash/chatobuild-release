@@ -221,6 +221,21 @@ milestones:
       避免「清单哈希要包含清单自己」的自指矛盾
 
 done:
+  - id: G4-1
+    at: "2026-12-13"
+    evidence: >-
+      scripts/make-self-assay.mjs 产出 docs/SELF-ASSAY.md：本块用自身规范判定自己并固定结论。
+      当前 VERDICT: PASS（law 0.1.0 · rules cf3b4b94 · gates 4112542d）。
+      关键限定：这是自证不是批准（OS0），文件里写明外部复核者应跑哪两条命令、
+      以及「若结论不同以复核者为准」。
+      内容无时间戳，仅由法规身份与各门结论决定，故可用 --check 校验过期，已挂 CI。
+  - id: G3-1
+    at: "2026-12-13"
+    evidence: >-
+      npm run audit 收口为 scripts/run-audit.mjs：首行法规身份、每步一行 PASS/FAIL+计数、
+      末行单一 VERDICT，退出码与结论一致；--verbose 展开失败细节。
+      七步：自举条款 · 合规网格 · 开源就绪(15) · 发布渠道(6) · 门自身测试(8) · 门锁与篡改(2) · 阶段视图同步。
+      干净 HTTPS clone 上复跑得同一 VERDICT（见 G4-1 记录与 CI 运行记录）。
   - id: G2-8
     at: "2026-12-13"
     evidence: >-
