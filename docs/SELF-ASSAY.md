@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — 改内容请改规范或门，然后运行 node scripts/make-self-assay.mjs -->
 # 自我判定（固定点）
 
-> 版本 `0.5.3` · 法规身份 `law 0.2.0 · rules 27be8125e129 (0 条) · gates fdbc4a326d57 (16 个执行器)`
+> 版本 `0.5.4` · 法规身份 `law 0.2.0 · rules 27be8125e129 (0 条) · gates fdbc4a326d57 (16 个执行器)`
 
 ## 这份文件是什么
 
@@ -21,9 +21,9 @@
 | `AUTH` | 主体与授权 | PASS | PASS 4 |
 | `COMPAT` | 契约级兼容（V5） | PASS | PASS 1 |
 | `COVERAGE` | 判据覆盖（JD8） | PASS | PASS 4 |
-| `VERSION` | 版本递增（V1） | FAIL | PASS 1 · FAIL 1 |
+| `VERSION` | 版本递增（V1） | PASS | PASS 2 |
 
-**VERDICT: FAIL**
+**VERDICT: PASS**
 
 ## 外部复核者怎么用
 
