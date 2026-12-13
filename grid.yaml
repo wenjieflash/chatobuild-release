@@ -2,7 +2,7 @@ apiVersion: chatobuild-law/v1
 kind: ConformanceGrid
 version: 1
 lawContract:                 # 它所依附的宪法契约（快照；跨块一致性由外部核对）
-  block: chatobuild-constitution
+  block: chatobuild-law
   version: "0.1.0"
   articles: [A1, A2, A3, A4, A5, A6, A7]
   questions: [Q1, Q2, Q3, Q4, Q5, Q6, Q7]

@@ -91,7 +91,8 @@ if (blockers.length) {
   for (const b of blockers) console.log(`  - ${b}`);
   if (!reach.ok) {
     console.log(`\n需要人工动作（唯一一项）：在 GitHub 创建空仓库，不要勾选 README/.gitignore/license。`);
-    console.log(`  https://github.com/new?name=chatobuild-constitution`);
+    const suggested = String(project.id ?? pkg.name ?? "block").replace(/^@[^/]+\//, "").replace(/^dsh-/, "chatobuild-");
+    console.log(`  https://github.com/new?name=${suggested}`);
     console.log(`本机已具备 SSH 推送身份（wenjieflash），但没有创建仓库所需的 API 凭据。`);
   }
   process.exit(2);
