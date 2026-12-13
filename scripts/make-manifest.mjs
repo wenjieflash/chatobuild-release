@@ -11,6 +11,7 @@ import { mkdtempSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { lawIdentity } from "./lib/law-version.mjs";
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = process.argv.slice(2).find((a) => !a.startsWith("--"));
@@ -47,6 +48,7 @@ const files = walk(tmp)
   .filter((f) => !f.endsWith("a.tar"))
   .map((f) => ({ path: relative(tmp, f), sha256: sha256(readFileSync(f)) }))
   .sort((a, b) => a.path.localeCompare(b.path));
+const identityAtTag = lawIdentity(tmp);   // 必须在删除 tmp 之前计算
 rmSync(tmp, { recursive: true, force: true });
 
 const project = (await import("./lib/yaml-lite.mjs")).parse(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8"));
@@ -71,6 +73,7 @@ const manifest = {
     },
   ],
   crossChannelCompare: "local-done",
+  lawIdentity: identityAtTag,    // V1 判据：发布时（tag 树）的三指纹
 };
 writeFileSync(join(ROOT, "release.manifest.json"), JSON.stringify(manifest, null, 2) + "\n", "utf8");
 console.log(`tag ${tag} · tarball ${tarballSha.slice(0, 16)}… · files ${files.length} · 渠道 ${manifest.channels.length}`);

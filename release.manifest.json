@@ -280,5 +280,12 @@
       "verified": false
     }
   ],
-  "crossChannelCompare": "local-done"
+  "crossChannelCompare": "local-done",
+  "lawIdentity": {
+    "law": "0.2.0",
+    "rules": "27be8125e129",
+    "gates": "14b5577ef9ed",
+    "ruleCount": 0,
+    "executorCount": 13
+  }
 }

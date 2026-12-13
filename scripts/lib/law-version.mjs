@@ -27,21 +27,21 @@ function walk(dir, out = []) {
   return out;
 }
 
-export function lawIdentity() {
+export function lawIdentity(at = ROOT) {
   // 法规块可能有 constitution.v1.yaml；其他块用 PROJECT.yaml 的 lawContractRevision 快照
   let lawRevision = "unknown";
   try {
-    lawRevision = String(parseYaml(readFileSync(join(ROOT, "constitution.v1.yaml"), "utf8")).revision ?? "unknown");
+    lawRevision = String(parseYaml(readFileSync(join(at, "constitution.v1.yaml"), "utf8")).revision ?? "unknown");
   } catch {
     try {
-      const proj = parseYaml(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8"));
+      const proj = parseYaml(readFileSync(join(at, "PROJECT.yaml"), "utf8"));
       lawRevision = String(proj.lawContractRevision ?? proj.version ?? "unknown");
     } catch { /* 无清单则保持 unknown */ }
   }
   // 判定块不再持有法条：无 statutes/ 时规则集为空（指纹仍可归属，因 gates 指纹不同）
   let statuteFiles = [];
   try {
-    statuteFiles = readdirSync(join(ROOT, "statutes")).filter((f) => f.endsWith(".yaml")).sort();
+    statuteFiles = readdirSync(join(at, "statutes")).filter((f) => f.endsWith(".yaml")).sort();
   } catch { /* 无 statutes/ 目录属正常 */ }
   const ruleLines = [];
   for (const f of statuteFiles) {
@@ -54,9 +54,9 @@ export function lawIdentity() {
   // 把块 id 作为锚一起哈希，避免不同块指纹碰撞
   let blockAnchor = "unknown";
   try {
-    blockAnchor = String(parseYaml(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8")).id ?? "unknown");
+    blockAnchor = String(parseYaml(readFileSync(join(at, "PROJECT.yaml"), "utf8")).id ?? "unknown");
   } catch { /* 无清单则用 unknown */ }
-  const executorFiles = walk(join(ROOT, "scripts")).sort();
+  const executorFiles = walk(join(at, "scripts")).sort();
   const executorSource = executorFiles.map((f) => readFileSync(f, "utf8")).join("\n");
   return {
     law: lawRevision,
