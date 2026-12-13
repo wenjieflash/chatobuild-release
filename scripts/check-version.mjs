@@ -35,7 +35,7 @@ if (String(pkg.version) !== String(manifest.version)) {
   console.log(`PASS  V1  正在准备 ${pkg.version}（上一版 ${manifest.version}）：指纹差异属预期`);
   process.exit(0);
 }
-const now = lawIdentity();
+const now = lawIdentity(ROOT);
 const changed = ["law", "rules", "gates"].filter((k) => String(recorded[k]) !== String(now[k]));
 
 if (changed.length === 0) {

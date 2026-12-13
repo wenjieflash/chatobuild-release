@@ -10,7 +10,7 @@
  * 有指纹后，任何一方改动都能被识别为「结论过期」。
  */
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "./yaml-lite.mjs";
@@ -19,6 +19,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const sha = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 
 function walk(dir, out = []) {
+  // 目标块可能没有 scripts/（如 fixtures 样本块）：按空集合处理，不崩
+  if (!existsSync(dir)) return out;
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     const full = join(dir, e.name);
     if (e.isDirectory()) walk(full, out);
