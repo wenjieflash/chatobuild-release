@@ -10,6 +10,9 @@ lawContractRevision: "0.1.0"   # 依附的宪法版本（快照）
 depsPolicy: zero-dependency（无第三方依赖，无供应链面）
 eol: []
 contractBudget: 12          # A1·Q7：对外契约数量预算，新增契约须显式调整
+contractBudgetReason: >-
+  余量 2 项：为 OS/CH/GATE 三份法条与网格可能拆出的独立契约文件预留
+  （当前法条以单文件承载，若按条款拆分会各增一项）；余量不用于"顺手加文件"。
 driver: release            # 独立变更驱动力：交付/托管实践
 maturity: L0-runnable-locally
 openSourceStatus: published  # 2026-12-13 经外部复核后由所有者批准（OS0 / BOOT-2）

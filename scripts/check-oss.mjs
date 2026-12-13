@@ -175,7 +175,12 @@ t("OS10", "契约数量不超预算（A1）", () => {
   assert(Number.isInteger(budget) && budget > 0, `PROJECT.yaml 未声明 contractBudget（正整数），当前：${String(budget)}`);
   const n = declaredContracts().length;
   assert(n <= budget, `契约 ${n} 个，超过预算 ${budget}（新增契约须显式调整预算）`);
-  return `${n}/${budget}`;
+  if (budget > n) {
+    const why = String(project.contractBudgetReason ?? "").trim();
+    assert(why.length >= 10, `预算 ${budget} > 实际 ${n}，须声明 contractBudgetReason 说明余量理由（当前：${why ? "过短" : "缺失"}）`);
+    return `${n}/${budget} · 余量 ${budget - n} 已说明`;
+  }
+  return `${n}/${budget} · 无余量`;
 });
 
 t("OS11", "未验证项必须展示给读者（A2）", () => {

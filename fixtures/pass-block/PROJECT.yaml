@@ -16,6 +16,7 @@ environment:
 depsPolicy: zero-dependency
 eol: []
 contractBudget: 6
+contractBudgetReason: "余量 1 项：样例块用于演示"余量需说明"这一分支"
 provides:
   - { id: c1, contract: schema/c1.json, kind: schema }
 requires: []

@@ -19,3 +19,9 @@ fixtures:
       check-grid:      { expect: fail, failIds: [GRID], mustContain: ["留白格：A7·Q7"] }
       check-oss:       { expect: fail, failIds: [OS2, OS4, OS5, OS6, OS9, OS10, OS11, OS12, OS13, OS14, OS15, OS16] }
       check-release:   { expect: fail, failIds: [CH1, CH3] }
+  - dir: fail-headroom
+    gates:
+      check-bootstrap: { expect: pass, ids: [BOOT-1] }
+      check-grid:      { expect: pass, ids: [GRID] }
+      check-oss:       { expect: fail, failIds: [OS10] }
+      check-release:   { expect: pass, ids: [CH0, CH1, CH2, CH3, CH4, CH5] }
