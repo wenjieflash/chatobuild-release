@@ -58,12 +58,25 @@ function countRulesOnDisk(root) {
 
 // ── 2) 解析完整性：每一行都必须被解析器交代 ───────────────────────────
 (function parseIntegrity() {
-  const roots = [".", "statutes", join("corpus", "statutes"), "fixtures", "stages"];
+  // 只检查「本体系要用解析器读的文件」。
+  // 实测教训：对任意仓库跑本项时，pnpm-lock.yaml 有 1497 行超出解析器子集，
+  // 被误判为「解析器静默丢内容」——那不是缺陷，是文件本就不该由本解析器读。
+  const ROOTS = [
+    ".",                       // 块根：constitution / grid / 清单类
+    "statutes",                // 领域法条
+    join("corpus", "statutes"),// 基本法
+    "fixtures",                // expectations
+    "stages",                  // 阶段作战图
+  ];
+  const SKIP_NAMES = /^(pnpm-lock|package-lock|yarn\.lock|compose|docker-compose|workflow|.*\.lock)\.ya?ml$|lock\.ya?ml$/;
   const files = [];
-  for (const r of roots) {
+  for (const r of ROOTS) {
     const dir = join(ROOT, r);
     if (!existsSync(dir)) continue;
-    for (const f of readdirSync(dir).filter((x) => x.endsWith(".yaml"))) files.push(join(r, f));
+    for (const f of readdirSync(dir).filter((x) => x.endsWith(".yaml") || x.endsWith(".yml"))) {
+      if (SKIP_NAMES.test(f)) continue;
+      files.push(join(r, f));
+    }
   }
   if (files.length === 0) return emit("JD8c", "SKIP", "无 YAML 文件");
   const bad = [];

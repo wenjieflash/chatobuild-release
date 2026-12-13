@@ -51,18 +51,34 @@ function walk(dir, out = []) {
   }
   return out;
 }
+// ── 发售物范围的确定（此前不分青红皂白把磁盘上所有文件当发售物）──────────
+// 实测教训：对一个有构建产物的项目，coverage/ build/ reports/ 里 73 个文件被当成
+// 「要交出去的东西」，其中 58 个来自 coverage/tmp。它们其实被 .gitignore 排除、
+// 从未进入版本控制，根本不会交给任何人。
+// 顺序：package.json#files（最明确）→ git 追踪的文件 → 排除 .gitignore 常见产物目录 → 全量
+function gitTrackedFiles() {
+  try {
+    const out = execFileSync("git", ["ls-files", "-z"], { cwd: TARGET, encoding: "utf8", stdio: "pipe" });
+    return out.split("\0").filter(Boolean).map((f) => join(TARGET, f)).filter((f) => existsSync(f));
+  } catch { return null; }
+}
 const files = has("package.json") ? walk(TARGET) : [];
-// 只检"要发出去的东西"：package.json#files 声明的范围之外不伤害使用者（A6 的本意）
 const shipped = (() => {
   const declared = pkg.files ?? [];
-  if (!declared.length) return files;
-  const picks = [];
-  for (const entry of declared) {
-    const full = join(TARGET, entry);
-    if (!existsSync(full)) continue;
-    if (statSync(full).isDirectory()) walk(full, picks); else picks.push(full);
+  if (declared.length) {
+    const picks = [];
+    for (const entry of declared) {
+      const full = join(TARGET, entry);
+      if (!existsSync(full)) continue;
+      if (statSync(full).isDirectory()) walk(full, picks); else picks.push(full);
+    }
+    return picks;
   }
-  return picks;
+  const tracked = gitTrackedFiles();
+  if (tracked) return tracked;
+  // 非 git 仓库：按通行产物目录排除（宁可少检，也不制造假失败）
+  const NOISE = /(^|[\/])(node_modules|coverage|dist|build|out|reports|\.handoff|\.next|\.cache)([\/]|$)/;
+  return files.filter((f) => !NOISE.test(relative(TARGET, f)));
 })();
 // 检测器不得匹配自身：拼接构造，避免字面量出现在源码里
 const HOME_MARK = "/" + "Users" + "/";
@@ -291,6 +307,37 @@ for (const [id, name, ok, detail] of results) {
   console.log(`${ok ? "PASS" : "FAIL"}  ${(id + " " + name).padEnd(w)}  ${detail}`);
 }
 const pass = results.filter((r) => r[2]).length;
-console.log(`\n开源就绪：${pass}/${results.length}`);
+
+// ── 分级汇总：三类失败含义不同，不得合并成单一总分 ──────────────────────
+// general  = 任何软件都该满足 → 失败即对外部使用者有亏欠
+// contract = 需要「对外承诺」概念 → 失败即没讲清承诺
+// manifest = 需要「块清单」载体   → 失败即缺载体，不等于内容不存在
+// 分级是法条属性（law/statutes/open-source.statute.yaml#appliesTo），但立法/执法分仓，
+// 本块运行时读不到它。故内嵌一份，与检查逻辑同性质（检查项本来就写在代码里）。
+// 已知债：没有任何门校验这份内嵌表与法条是否一致——与 lawContractRevision 同类问题。
+const GRADES = new Map([
+  ["OS1","contract"],["OS2","manifest"],["OS3","general"],["OS4","general"],
+  ["OS5","general"],["OS6","general"],["OS7","general"],["OS9","contract"],
+  ["OS10","contract"],["OS11","manifest"],["OS12","manifest"],["OS13","general"],
+  ["OS14","manifest"],["OS15","general"],["OS16","general"],["OS17","contract"],
+]);
+const buckets = { general: [0, 0], contract: [0, 0], manifest: [0, 0], 未分级: [0, 0] };
+for (const [id, , ok] of results) {
+  const g = GRADES.get(String(id).match(/OS\d+/)?.[0]) ?? "未分级";
+  const b = buckets[g] ?? (buckets[g] = [0, 0]);
+  b[1]++;
+  if (ok) b[0]++;
+}
+if (buckets.general[1]) {
+  console.log(`\n开源就绪：${pass}/${results.length}`);
+  console.log(`  通用（任何软件都该满足）  ${buckets.general[0]}/${buckets.general[1]} 条${buckets.general[0] === buckets.general[1] ? "" : "   ← 这里的失败是真实亏欠"}`);
+  if (buckets.contract[1]) console.log(`  契约（对外承诺是否讲清）  ${buckets.contract[0]}/${buckets.contract[1]} 条`);
+  if (buckets.manifest[1]) console.log(`  清单（块载体是否存在）    ${buckets.manifest[0]}/${buckets.manifest[1]} 条${buckets.manifest[0] === buckets.manifest[1] ? "" : "   ← 失败多为缺载体"}`);
+} else {
+  console.log(`\n开源就绪：${pass}/${results.length}`);
+}
 console.log("注意：本门只产证据，不产批准（OS0）。发布决定必须由人给出。");
-process.exit(pass === results.length ? 0 : 1);
+const generalOk = buckets.general[1] ? buckets.general[0] === buckets.general[1] : pass === results.length;
+if (!generalOk) console.log("退出码 1：存在「通用」项失败 —— 对外部使用者有真实亏欠。");
+else if (pass !== results.length) console.log("退出码 2：仅形态/载体缺口，通用项全过 —— 不等于「项目差」。");
+process.exit(pass === results.length ? 0 : (generalOk ? 2 : 1));   // 2 = 仅形态/载体缺口，1 = 有实质亏欠

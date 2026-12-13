@@ -2,6 +2,32 @@
 
 > 版本 0.x：**未承诺兼容（no compatibility guarantee）**。
 
+## [未发布]
+
+### 修复：发售物范围不尊重版本控制
+
+对 handoff 实测：`coverage/` `build/` `reports/` 里 73 个文件被当成「要交出去的东西」，
+其中 58 个来自 `coverage/tmp`。它们被 `.gitignore` 排除、从未进入版本控制，
+根本不会交给任何人——**OS6 因此报了 73 个假的绝对路径泄漏**。
+
+现改为：`package.json#files` → git 追踪文件 → 排除常见产物目录（非 git 时）。
+
+修后 handoff 的 OS6 只报 **10 个真实文件**（docs / test / protocol README 等）。
+
+### 修复：JD8c 判据范围
+
+`pnpm-lock.yaml` 有 1497 行超出解析器子集，被误判为「解析器静默丢内容」。
+那不是缺陷——该文件本就不由本解析器读。范围收紧为块根 / statutes / corpus / fixtures / stages，
+并跳过 lock 与 CI 工作流文件。
+
+### 新增：分级汇总
+
+输出改为 `开源就绪 X/16` + `通用 a/8 · 契约 b/4 · 清单 c/4`，
+退出码分级：1 = 有通用项失败（真实亏欠）；2 = 仅形态/载体缺口。
+
+已知债：分级表内嵌在检查器里（法条在 law 块，运行时读不到），
+无门校验它与法条一致——与 lawContractRevision 同类问题。
+
 ## [0.6.1] - 2026-12-13
 
 ### 修复：lawContractRevision 快照落后（第二次）

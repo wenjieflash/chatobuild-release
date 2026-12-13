@@ -6,9 +6,9 @@ entries:
   - { path: scripts/check-authority.mjs, sha256: 20debe8825ba623393ec1efe014e183f62b99043a69f03aa5b82f8aef42e69bf }
   - { path: scripts/check-bootstrap.mjs, sha256: a730f01826f71f25332151f33514e4222a528403bbb92755cbefa58d3aefefa6 }
   - { path: scripts/check-compat.mjs, sha256: 33dd48684d07c050672cddd5d20239f9cc488ab29f010fdc041adab2b1ab9cd6 }
-  - { path: scripts/check-coverage.mjs, sha256: e1be7ee1de5d65cc8251f33956e0806ae93bf343b6f9122534d8f252af133172 }
+  - { path: scripts/check-coverage.mjs, sha256: e6dbdd4bd6b450f6e56e717dbacd1106e7a8026b3941b8c841d8b9a2a0af188b }
   - { path: scripts/check-gates.mjs, sha256: 757b43551e17a2a387b2a785ce3b09c3464316924b886529dea34940fc104e40 }
-  - { path: scripts/check-oss.mjs, sha256: 0fb7cf262c1c1da977f26a1ba3c9c13e14a617fc76924806db0b474cd64871c9 }
+  - { path: scripts/check-oss.mjs, sha256: 756c76151a22955738e04f4b7d9fb03b7a772db9e6110a5547dfcc06d48abc29 }
   - { path: scripts/check-release.mjs, sha256: da83842edf87143ce86b3c8a3175fb5ffdadc97289659887f4c2fe0809c3396b }
   - { path: scripts/check-single-source.mjs, sha256: 7dfb61b9e40240fc8e99bb0d0a821ef90ec3cb5d2e73c02b9485cfb3747875bf }
   - { path: scripts/check-version.mjs, sha256: fda4c45b86034f86980ce01cfcee1546d053cc0f946caea17273b7cb63bf0649 }
