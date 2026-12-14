@@ -1,7 +1,7 @@
 apiVersion: chatobuild/block/v1
 kind: Block
 id: chatobuild-release
-version: 0.6.1
+version: 0.6.2
 layer: L2D-发布
 scope: any-project
 owner: wenjie
@@ -53,10 +53,10 @@ distribution:
   packageName: "@chatobuild/dsh-release"
   packageJson: package.json
   cordisPatch: cordis.patch.yml
-  skillManifest: skill/skill.yaml
+  skillManifest: skills/chatobuild-release/skill.yaml
   permissions: [fs.read]
 hostAdapters:
-  - { id: dsh, path: skill/SKILL.md, status: stable }
+  - { id: dsh, path: skills/chatobuild-release/SKILL.md, status: stable }
 publish:
   primary: { id: github-wenjieflash, url: "git@github.com:wenjieflash/chatobuild-release.git", role: primary, status: planned, verified: false }
   mirrors: []

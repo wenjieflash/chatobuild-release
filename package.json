@@ -1,6 +1,6 @@
 {
   "name": "@chatobuild/dsh-release",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "private": true,
   "type": "module",
   "exports": {
@@ -17,7 +17,7 @@
     "index.js",
     "schema",
     "scripts",
-    "skill"
+    "skills"
   ],
   "dsh": {
     "bundle": {
