@@ -2,11 +2,11 @@
   "apiVersion": "chatobuild-law/v1",
   "kind": "ReleaseManifest",
   "block": "chatobuild-release",
-  "version": "0.6.3",
-  "tag": "v0.6.3",
+  "version": "0.6.4",
+  "tag": "v0.6.4",
   "tarball": {
-    "name": "dsh-release-0.6.3.tar.gz",
-    "sha256": "9494e30ccba2b80bb9216bb0cf69db6c440c94b16b2ac1c3a50cb76eb1fe25c9"
+    "name": "dsh-release-0.6.4.tar.gz",
+    "sha256": "fa6c6056095fa64029fc9b81048f495fa86a3931dabde4c7ac1667d86fce7c02"
   },
   "files": [
     {
@@ -19,7 +19,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "00d419fecab0f4936551d13e2081b1cfb470349511a671010a33d43b15824771"
+      "sha256": "70f04df13fe74bb3219abd55f8cceea00fa1f4aa243aaf3d816137c379e3cacd"
     },
     {
       "path": "cordis.patch.yml",
@@ -27,11 +27,11 @@
     },
     {
       "path": "docs/EXTERNAL-REVIEW.md",
-      "sha256": "2ab7e3cd74a687ddcbf1925435d7c181c21cbe2a7e2497213846ac7ed419ffb1"
+      "sha256": "8cec3a90b00e1326459f1e556c55549b381c6e3fdf78f96447c2c283398c6d64"
     },
     {
       "path": "docs/SELF-ASSAY.md",
-      "sha256": "7327a13b55c00f2d94dd9d1b826ac997ba7974313c533aafafb0a6bbc5ba82ec"
+      "sha256": "c68c41c62489c4ae7fda598c6e471675a3879fdda5af7526d41fcddfcaaa29ba"
     },
     {
       "path": "index.js",
@@ -43,11 +43,11 @@
     },
     {
       "path": "package.json",
-      "sha256": "3bcf253ad4daf48c3bef47b30e7f50074987e8d9dc8eeb0dbfa5be9ed858276d"
+      "sha256": "6e5634300ad046d59861369f3072eaa2adb48e34cafefba2b64ee0365d8c7ab1"
     },
     {
       "path": "PROJECT.yaml",
-      "sha256": "0fc1324b13cb1195f39db77a64613575d13eb6af96626748bcff5c3693311c57"
+      "sha256": "b536633eac563c92ef50d337ade9c93a1e3e94e558549dd511a2351913dfefdf"
     },
     {
       "path": "README.md",
@@ -55,7 +55,7 @@
     },
     {
       "path": "release.manifest.json",
-      "sha256": "829173588f5f24d772917931ff165bc7b560573271e764de9b42cd13d1d3b876"
+      "sha256": "632b6ce3c9fb67718063926861032832fdddb4459dc34bcd37d037623eadc324"
     },
     {
       "path": "schema/release.manifest.v1.json",
@@ -67,7 +67,7 @@
     },
     {
       "path": "scripts/lib-resolve.mjs",
-      "sha256": "2ef7c671556470bb43aed2cf0b48612f38d36372f2d36114c1503695e82f161b"
+      "sha256": "eb1f08c5feca0fb311442796ad4d1628e450383cc2a4b5e2bfb96474944b5278"
     },
     {
       "path": "scripts/make-manifest.mjs",
@@ -75,11 +75,11 @@
     },
     {
       "path": "scripts/make-self-assay.mjs",
-      "sha256": "19de7e99be365d6c002407c018a710ebeeb613fcb4f4e88a7bbafa10da950125"
+      "sha256": "d75addfee769c5341ac02aa79eab6b36fb8c05bb7c4ce6e93c5280db613516d8"
     },
     {
       "path": "scripts/publish.mjs",
-      "sha256": "3647bfee22c774ec22ee5aa85b44a6ee90009f215a350a29b3ec4c7c8623dcfb"
+      "sha256": "256f03611cb9b13459fa20304f6c0f7a4d4a5b77e188daf4a31f350e1dfb609c"
     },
     {
       "path": "skills/chatobuild-release/SKILL.md",
@@ -87,7 +87,7 @@
     },
     {
       "path": "skills/chatobuild-release/skill.yaml",
-      "sha256": "35ff689dd642f0997ce4483080f506c381d25f0323a6cebd3be1b18bdb964607"
+      "sha256": "9efd854eab13674355686cda02df499bf1a2b7c7b03192df5cd78e5ba6cd2a19"
     }
   ],
   "channels": [
@@ -95,8 +95,8 @@
       "id": "github-wenjieflash",
       "role": "primary",
       "url": "git@github.com:wenjieflash/chatobuild-release.git",
-      "tag": "v0.6.3",
-      "tarballSha256": "9494e30ccba2b80bb9216bb0cf69db6c440c94b16b2ac1c3a50cb76eb1fe25c9",
+      "tag": "v0.6.4",
+      "tarballSha256": "fa6c6056095fa64029fc9b81048f495fa86a3931dabde4c7ac1667d86fce7c02",
       "verified": false
     }
   ],
@@ -104,7 +104,7 @@
   "lawIdentity": {
     "law": "0.3.0",
     "rules": "27be8125e129",
-    "gates": "ccfab065e643",
+    "gates": "fe944d5d38cb",
     "ruleCount": 0,
     "executorCount": 5
   }
