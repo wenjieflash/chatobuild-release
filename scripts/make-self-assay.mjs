@@ -11,6 +11,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const { versionLine } = await import(libUrl("law-version.mjs"));
+const { libDir } = await import("./lib-resolve.mjs");
 // run-audit 在 judge 块（本块的判定委托 judge）；不从本地找
 const { runAll, verdictOf } = await import(judgeScriptUrl("run-audit.mjs"));
 
@@ -24,7 +25,20 @@ const verdict = verdictOf(results);
 const L = [];
 L.push("<!-- GENERATED FILE — 改内容请改规范或门，然后运行 node scripts/make-self-assay.mjs -->");
 L.push("# 自我判定（固定点）", "");
-L.push(`> 版本 \`${pkg.version}\` · 法规身份 \`${versionLine()}\``, "");
+// 法规身份里**不再嵌 judge 的 gates 源码哈希**。
+// 那是判据自身的内容指纹——judge 每加一道门它就变，导致本块 SELF-ASSAY 无谓过期
+// （外部复核 P2 指出：judge 升版即过期）。改为记录 judge 的**版本号**：
+// 人可读、语义稳定，且同样能回答"这份自证是被哪一版判定器产出的"。
+function identityLine() {
+  const base = versionLine();   // "law X · rules H (n 条) · gates H (m 个执行器)"
+  let judgeVer = "unknown";
+  try {
+    const scriptsDir = join(libDir(), "..");   // .../chatobuild-judge/scripts
+    judgeVer = JSON.parse(readFileSync(join(scriptsDir, "..", "package.json"), "utf8")).version;
+  } catch { /* 缺 judge 清单则 unknown */ }
+  return base.replace(/gates [0-9a-f]+ \((\d+) 个执行器\)/, `judge v${judgeVer} ($1 个执行器)`);
+}
+L.push(`> 版本 \`${pkg.version}\` · 法规身份 \`${identityLine()}\``, "");
 L.push("## 这份文件是什么", "");
 L.push("本块用自己的规范判定自己，并把结论固定下来——这就是固定点。",
   "但它**不是批准**：按 OS0 与 BOOT-2，发布批准只能由外部按本规范给出。",
