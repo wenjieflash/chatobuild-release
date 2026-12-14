@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-const { parse as parseYaml } = await import(libUrl("yaml-lite.mjs"));
+const { parse: parseYaml } = await import(libUrl("yaml-lite.mjs"));
 const { versionLine } = await import(libUrl("law-version.mjs"));
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");

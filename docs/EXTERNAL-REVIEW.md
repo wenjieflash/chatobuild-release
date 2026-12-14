@@ -225,3 +225,193 @@ VERDICT: PASS
 发布后即刻发现 `lawContractRevision` 仍写 0.2.0，数分钟内由 v0.6.1 取代，未及复核。
 **不补 doc-only 声明**（它改的是判定器与元数据），如实记录。
 
+
+## v0.6.3 复核（2026-12-14）
+
+**复核者**：新上下文 agent（blocks-v2-reviewer），非本次改动的作者；人工签核：**待 wenjie**。
+
+### 时间与环境
+
+| 项 | 值 |
+|---|---|
+| 时间 | 2026-12-14 10:10–10:40 CST |
+| 系统 | macOS 14.5（23F79）· arm64 |
+| 运行时 | node v25.9.0 |
+| 复核时点 | release HEAD `64625bb`（工作区干净）· tag `v0.6.3` → commit `7b48c87` · `tags@HEAD` 为空 |
+
+时间说明：复核开始时（10:10）`release.manifest.json` 刚要重新生成；10:11:42 作者提交了 `64625bb`。
+本节以该提交 + tag `v0.6.3` 为准。复核期间作者仍在提交，证据均可按"复核时点"复现。
+
+### 依据的规范版本
+
+- 所依的法规：law 的 `constitution.v1.yaml#revision` = **0.3.0**（`PROJECT.yaml#lawContractRevision: "0.3.0"`）
+- 判定器：`chatobuild-judge` **0.5.0**（16 个门脚本，`gates.lock` version 1）
+- 本块版本：0.6.3（`package.json` / `PROJECT.yaml` / `skills/chatobuild-release/skill.yaml` 三处一致）
+
+### 逐条验证（实际运行的命令 + 输出摘要）
+
+#### 1. 委派判定器的全量自审
+
+```
+$ node scripts/judge.mjs audit .
+PASS  自举条款 1 · 开源就绪 16 · 发布渠道 6 · 门自身的测试 32 · 门锁与篡改 3
+PASS  主体与授权 4 · 契约级兼容(V5) 1 · 判据覆盖(JD8) 3+SKIP1 · 单一来源 SKIP1 · 边界声明 4
+FAIL  版本递增（V1）   PASS 3 · FAIL 1
+      FAIL  V2  v0.6.3 已发布但无外部复核记录：补复核段，或声明 doc-only
+VERDICT: FAIL（VERSION）
+EXIT=1
+```
+
+**VERDICT = FAIL，且只红在 VERSION 一步的 V2 一项**（无其他失败混进来）。
+与"待本次复核"的声明一致。V6 已绿，说明 tag 与 `published` 自洽。
+
+#### 2. 逐判据（V1/V2/V6/V7）
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS  V1  三指纹与发布清单一致（v0.6.3）
+FAIL  V2  v0.6.3 已发布但无外部复核记录：补复核段，或声明 doc-only
+PASS  V6  v0.6.3 有 tag
+PASS  V7  清单与当前版本一致（0.6.3）
+EXIT=1
+```
+
+V1 绿的实际含义：`release.manifest.json#lawIdentity`（在 tag 树上算得）与工作区的 `lawIdentity` 一致，
+即 tag 之后 law 侧的规则/门没有漂移。V6 绿：`v0.6.3` tag 存在（`7b48c87`）。V7 绿：清单 0.6.3 = package 0.6.3。
+
+#### 3. `make-manifest` 是否真能从 tag 复现
+
+为**不改动原仓库**，把仓库克隆到 `/tmp/relclone` 并 checkout 到 tag：
+
+```
+$ git clone -q …/chatobuild-release /tmp/relclone && cd /tmp/relclone && git checkout -q v0.6.3
+$ node scripts/make-manifest.mjs
+FAIL  前置  找不到共享库 scripts/lib（来自 chatobuild-judge）；设 JUDGE_DIR
+理由：本块拆分时 lib/ 留在了 judge 块；缺库即失败关闭，不静默降级。
+EXIT=1                            ← 顺带验证了 lib-resolve 的失败关闭（无同级 judge）
+
+$ JUDGE_DIR=~/Projects/chatobuild-judge node scripts/make-manifest.mjs
+tag v0.6.3 · tarball 9494e30ccba2b80b… · files 20 · 渠道 1     EXIT=0
+```
+
+复现结果与仓库里记录的 0.6.3 清单**逐字段一致**：
+
+```
+复现: {"version":"0.6.3","tag":"v0.6.3","tarball":{"name":"dsh-release-0.6.3.tar.gz","sha256":"9494e30c…"},"files":20,"identity":{"law":"0.3.0","rules":"27be8125e129","gates":"ccfab065e643",…}}
+记录: （完全相同）
+tarball sha 一致: true   files 逐项一致: true   identity 一致: true
+```
+
+另外做了独立核对：
+
+```
+$ git ls-tree -r v0.6.3 --name-only | wc -l     → 20
+$ diff <tag 路径> <清单 files 路径>             → 完全一致
+逐文件 sha256（除清单自身）                     → 19/19 一致
+$ node -e "…manifest.tarball.sha256"            → 9494e30c…
+```
+
+**清单确实是从 tag `v0.6.3` 生成的，可复现，无手改痕迹。**
+
+#### 4. 三个脚本是否真能执行
+
+| 脚本 | 结果 | 证据 |
+|---|---|---|
+| `make-manifest.mjs` | ✅ 可用 | 见上一节，在 clone 里从 tag 复现成功 |
+| `make-self-assay.mjs` | ❌ **仍不可用** | `ERR_MODULE_NOT_FOUND: …/scripts/run-audit.mjs`。文件第 14 行仍是 `import { runAll, verdictOf } from "./run-audit.mjs"`，而 `run-audit.mjs` 在拆分时已随 judge 迁出（v0.6.2 起 release 的 `scripts/` 里就没有它） |
+| `publish.mjs` | ❌ **语法错误** | `node --check scripts/publish.mjs` → `SyntaxError: Unexpected identifier 'as'`，`EXIT=1` |
+
+`publish.mjs` 的错误是本次重构引入的：
+
+```
+- import { parse as parseYaml } from "./lib/yaml-lite.mjs";     ← v0.6.2，合法
++ const { parse as parseYaml } = await import(libUrl("yaml-lite.mjs"));   ← v0.6.3
+```
+
+`as` 只在 `import` **声明**里合法；放到 `await import()` 的解构里就是语法错误。正确写法是
+`const { parse: parseYaml } = await import(…)`。脚本连解析都过不去，所以它**不可能**被执行过。
+
+`publish.mjs` 只做了静态/语法检查（按指示不真发）；`make-self-assay.mjs` 只用 `--check`（只读）执行。
+两个脚本的坏版本都**在 tag `v0.6.3` 里**（`git show v0.6.3:scripts/publish.mjs` → `node --check` `EXIT=1`；
+`git show v0.6.3:scripts/make-self-assay.mjs` 第 14 行仍是悬空 import），即"发布出去的产物里带着不能用的工具"。
+
+#### 5. `lib-resolve.mjs` 的 fail-closed
+
+```
+# (a) 真·缺席：/tmp/relclone 无同级 judge
+$ node -e "import('./scripts/lib-resolve.mjs').then(m=>m.libDir())"
+FAIL  前置  找不到共享库 scripts/lib（来自 chatobuild-judge）；设 JUDGE_DIR
+EXIT=1
+
+# (b) 显式设置但无效：JUDGE_DIR 指向不存在目录（在真实仓库里，同级 judge 存在）
+$ JUDGE_DIR=/nonexistent node -e "import('./scripts/lib-resolve.mjs').then(m=>m.libDir())"
+libDir = ~/Projects/chatobuild-judge/scripts/lib      ← 静默回退
+```
+
+(a) 失败关闭成立，文案明确，不是"跳过"。(b) 有边界问题见 P5。
+
+#### 6. 复核记录与版本历史是否如实
+
+```
+$ grep -nE '^## v0\.6' docs/EXTERNAL-REVIEW.md
+209:## v0.6.1 复核（2026-12-13）
+$ grep -n "0.6.2" docs/EXTERNAL-REVIEW.md
+（无匹配）
+```
+
+v0.6.2 与 v0.6.3 都缺复核段；v0.6.0 有"追溯记账"，**v0.6.2 没有**。
+本节补上 0.6.3，但 0.6.2 仍是空档（它的 CHANGELOG 条目也没有 `doc-only: true` 声明）。
+
+### 发现的问题
+
+| 编号 | 严重度 | 问题 |
+|---|---|---|
+| **P1** | **高** | `publish.mjs` 在 v0.6.3 **语法错误**、无法执行（`const { parse as parseYaml } = await import(…)`，`node --check EXIT=1`）。它是本次重构引入的（v0.6.2 的静态 import 合法）。`npm run publish` 完全不可用，且坏文件已进 tag。 |
+| **P2** | **高** | `make-self-assay.mjs` **仍不可用**（`ERR_MODULE_NOT_FOUND …/scripts/run-audit.mjs`）：本次只把 `lib/*` 改成了动态 `libUrl`，没有处理它依赖的 judge 侧 `run-audit.mjs`。所以"发布工具链整体可用"这个目标**没有达成**——三个脚本里只有 `make-manifest` 真能跑。`CHANGELOG#验证` 只写了 `make-manifest` 成功，从实际状态看这是唯一被验证过的一条。 |
+| **P3** | **中** | 由此产生一处**声明 ≠ 事实**：`docs/SELF-ASSAY.md`（"固定点"）里写着 `版本 0.6.1`，而当前是 0.6.3；该文件还在 v0.6.3 的 20 文件清单里被一起发布。`npm run selfcheck`（`make-self-assay --check`）本身是坏的，所以没人能发现它过期——这正是 v0.6.3 想修的那类"没有任何门会发现"的问题，只是换了个位置复现。 |
+| **P4** | **中低** | 清单提交在 tag 之后（`64625bb` 无 tag），tag `v0.6.3` 树里的 `release.manifest.json` 仍是 **0.6.1**（89 文件）。用 V7 判 tag 树会红（0.6.1 vs 0.6.3 = 落后 2 个 minor）。这是 `make-manifest` 的自指设计使然（清单描述 tag 树，不能含自己），历史各版也如此，但"清单在 tag 后提交"这条约定没有任何文档写明。 |
+| **P5** | 低 | `lib-resolve` 对"显式设置但无效的 `JUDGE_DIR`"不失败关闭，而是**静默回退**到同级 judge（实测）。真正缺席才失败。含义：想把共享库钉在某个判定器版本时，写错路径不会报错，会悄悄用另一个。第三个候选路径同样是死路径（`…/Personal/chatobuild-judge/scripts/lib` 不存在），并把个人目录布局写死。 |
+| **P6** | 低 | v0.6.2 既无复核段、也无"追溯记账"段（v0.6.0 有、v0.4.2~0.4.4 与 v0.5.2~0.5.3 都有）。同一体例没有一致执行。 |
+| **P7** | 低 | `CHANGELOG#验证` 只覆盖 `make-manifest`，没有对另外两个脚本给出任何验证记录——而这两个正是"修复"声明的主体。属证据不足，不是虚假陈述（它没说另外两个跑过）。 |
+
+### 结论
+
+**技术事实：部分成立。**
+
+- ✅ 新增 `scripts/lib-resolve.mjs` 真实存在，解析顺序 `$JUDGE_DIR → 同级 ../chatobuild-judge → 失败关闭` 与 judge.mjs 同策略；真·缺席时失败关闭成立（实测 `EXIT=1`）。
+- ✅ `make-manifest` 改为动态 `import(libUrl(...))` 后**确实可用**，并可从 tag `v0.6.3` **精确复现**清单（tarball sha256 / 20 个文件 / lawIdentity 全一致）。
+- ✅ 版本四处同步（package / PROJECT / skill / 清单）一致；tag `v0.6.3` 存在；`judge.mjs audit .` 只红 V2。
+- ❌ "三个脚本改为动态 import、发布工具链恢复可用"**不成立**：`publish.mjs` 语法错误（P1），`make-self-assay.mjs` 仍缺 `run-audit.mjs`（P2）。三缺二。
+- ❌ 因此 `docs/SELF-ASSAY.md` 的固定点已过期且无人能检（P3），而它随本次发布一起出厂。
+- ⚠️ 清单不在 tag 内（P4，设计使然，需写明）；`JUDGE_DIR` 显式无效时静默回退（P5）；v0.6.2 的复核空档仍未记账（P6）。
+
+**发布批准：不由本记录给出。** 本记录只产证据（OS0 / BOOT-2）。
+本节写入后 `judge.mjs audit .` 预计从 `FAIL(VERSION)` 转 `PASS` ——**但那只是 V2 的"记录存在"被满足**，
+P1/P2 这两个真实故障不会因此消失：发布流水线与自我判定脚本仍然是坏的。
+人工签核待 wenjie。
+
+#### 0.6.3 复核段写入后的复跑（同日）
+
+写入本节后立即复跑（未改任何脚本）：
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS  V1  三指纹与发布清单一致（v0.6.3）
+PASS  V2  v0.6.3 有外部复核记录
+PASS  V6  v0.6.3 有 tag
+PASS  V7  清单与当前版本一致（0.6.3）
+EXIT=0
+
+$ node scripts/judge.mjs audit .
+VERDICT: PASS
+```
+
+**但这只说明"记录存在"。** 同一时点的真实故障仍在（复核结束时重验，均未修）：
+
+```
+$ node --check scripts/publish.mjs                     → EXIT=1（SyntaxError: Unexpected identifier 'as'）
+$ node scripts/make-self-assay.mjs --check             → EXIT=1（ERR_MODULE_NOT_FOUND …/scripts/run-audit.mjs）
+```
+
+即 V2 转绿与 P1/P2 互不影响：门只判"有没有记录"，判不了"工具链是否可用"。
+这正是本块 `CHANGELOG#0.6.3` 想解决的那类问题，只是它被记录缺失掩盖了。

@@ -28,3 +28,15 @@ export function libDir() {
 }
 
 export const libUrl = (name) => pathToFileURL(join(libDir(), name)).href;
+
+/** 解析 judge 块里的脚本（本块的判定与自证都委托 judge）。 */
+export function judgeScriptUrl(name) {
+  const dir = libDir();                       // .../chatobuild-judge/scripts/lib
+  const scripts = join(dir, "..");            // .../chatobuild-judge/scripts
+  const abs = join(scripts, name);
+  if (!existsSync(abs)) {
+    console.error(`FAIL  前置  judge 块缺脚本 ${name}（期望 ${abs}）`);
+    process.exit(1);
+  }
+  return pathToFileURL(abs).href;
+}

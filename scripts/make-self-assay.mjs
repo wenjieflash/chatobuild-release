@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { libUrl } from "./lib-resolve.mjs";
+import { libUrl, judgeScriptUrl } from "./lib-resolve.mjs";
 /**
  * 自我判定记录（G4-1 · 固定点）：用本块自己的规范判定自己，并把结论落成可复核的文件。
  *
@@ -11,7 +11,8 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 const { versionLine } = await import(libUrl("law-version.mjs"));
-import { runAll, verdictOf } from "./run-audit.mjs";
+// run-audit 在 judge 块（本块的判定委托 judge）；不从本地找
+const { runAll, verdictOf } = await import(judgeScriptUrl("run-audit.mjs"));
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "docs", "SELF-ASSAY.md");

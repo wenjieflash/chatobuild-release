@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.6.4] - 2026-12-14
+
+### 修复（外部复核 P1/P2/P3）
+
+v0.6.3 只修好了 `make-manifest`，**另两个脚本仍是坏的**——复核者实测：
+
+- **`publish.mjs` 语法错误**（P1，高）：上一步的正则替换把
+  `const { parse: parseYaml }` 写成了 `const { parse as parseYaml }`（`as` 只存在于 import 语句）。
+  `node --check` 直接 exit 1，而且坏文件已经进了 tag v0.6.3。
+- **`make-self-assay.mjs` 缺 `run-audit.mjs`**（P2，高）：它 import 的 `./run-audit.mjs`
+  在 judge 块里。改为经 `judgeScriptUrl("run-audit.mjs")` 从 judge 取。
+- **`docs/SELF-ASSAY.md` 停在 0.6.1 且随包出厂**（P3）：它由坏掉的脚本生成，所以从没更新过。
+  本版重新生成到 0.6.4。
+
+三个脚本现在 `node --check` 全过，且 `make-manifest` / `make-self-assay` 已实跑验证。
+
+
 ## [0.6.3] - 2026-12-14
 
 ### 修复
