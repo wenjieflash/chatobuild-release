@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { libUrl } from "./lib-resolve.mjs";
 /**
  * 生成 release.manifest.json —— CH0 定义的内容定址发布单元。
  *
@@ -11,7 +12,7 @@ import { mkdtempSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { lawIdentity } from "./lib/law-version.mjs";
+const { lawIdentity } = await import(libUrl("law-version.mjs"));
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const RAW = process.argv.slice(2).find((a) => !a.startsWith("--"));
@@ -51,7 +52,7 @@ const files = walk(tmp)
 const identityAtTag = lawIdentity(tmp);   // 必须在删除 tmp 之前计算
 rmSync(tmp, { recursive: true, force: true });
 
-const project = (await import("./lib/yaml-lite.mjs")).parse(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8"));
+const project = (await import(libUrl("yaml-lite.mjs"))).parse(readFileSync(join(ROOT, "PROJECT.yaml"), "utf8"));
 const channel = project.publish?.primary;
 
 const manifest = {

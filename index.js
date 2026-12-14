@@ -24,8 +24,8 @@ function parseSkill(raw, skillPath) {
 }
 
 export function apply(ctx) {
-  const root = fileURLToPath(new URL("../", import.meta.url));
-  const locator = join(root, "skill", "SKILL.md");
+  const root = fileURLToPath(new URL("./", import.meta.url));
+  const locator = join(root, "skills", "chatobuild-release", "SKILL.md");
   const skill = parseSkill(readFileSync(locator, "utf8"), locator);
   const candidate = {
     ...skill,

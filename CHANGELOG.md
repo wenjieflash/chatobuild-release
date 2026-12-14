@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.6.3] - 2026-12-14
+
+### 修复
+
+**发布工具链整体不可用**：`scripts/lib/` 目录在从 judge 拆分时留在了 judge，
+而 `make-manifest.mjs` / `make-self-assay.mjs` / `publish.mjs` 都 `import "./lib/..."`，
+执行即 `ERR_MODULE_NOT_FOUND`。
+
+**没有任何门会发现这件事**——这三个脚本不在自审链路里（check-*.mjs 才在）。
+是给 law 重新生成发布清单时踩到的。
+
+- 新增 `scripts/lib-resolve.mjs`：把共享库解析到实际所在的块
+  （$JUDGE_DIR → 同级 ../chatobuild-judge → **失败关闭**，与 judge.mjs 同一策略）
+- 三个脚本改为动态 `import(libUrl(...))`
+- 依据：本块判定已委托 judge（scripts/judge.mjs），共享库同源不算新增耦合
+
+### 验证
+
+`node scripts/make-manifest.mjs <law目录>` 成功：`tag v0.13.0 · tarball 4912d9dd… · files 57`
+
+
 > 版本 0.x：**未承诺兼容（no compatibility guarantee）**。
 
 ## [未发布]

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { libUrl } from "./lib-resolve.mjs";
 /**
  * 首次发布流水线（A6 减速带：默认只出计划，--yes 才执行）。
  *
@@ -13,8 +14,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse as parseYaml } from "./lib/yaml-lite.mjs";
-import { versionLine } from "./lib/law-version.mjs";
+const { parse as parseYaml } = await import(libUrl("yaml-lite.mjs"));
+const { versionLine } = await import(libUrl("law-version.mjs"));
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ARGS = process.argv.slice(2);
