@@ -1,6 +1,6 @@
 {
   "name": "@chatobuild/dsh-release",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "private": true,
   "type": "module",
   "exports": {
@@ -26,7 +26,7 @@
   },
   "scripts": {
     "check": "node scripts/judge.mjs bootstrap .",
-    "audit": "node scripts/judge.mjs audit . && node scripts/make-self-assay.mjs --check",
+    "audit": "node scripts/audit.mjs",
     "oss": "node scripts/judge.mjs oss .",
     "release": "node scripts/judge.mjs release .",
     "gates:check": "node scripts/judge.mjs gates . --tamper-test",

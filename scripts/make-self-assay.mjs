@@ -20,7 +20,11 @@ const OUT = join(ROOT, "docs", "SELF-ASSAY.md");
 const CHECK = process.argv.includes("--check");
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-const results = runAll();
+// 必须显式指定**被判对象**与**排除 selfOnly 步骤**：
+//   - 不传 target：judge 的 runAll 会用 process.argv（release 这里是空），落到 judge 自己的根
+//     → 文件写着"本块自审"、实际判的是 judge（外部复核 P1）
+//   - 不排除 selfOnly：门锁/自举这些步骤判的是**判定器自己**，混进来会歪曲本块结论
+const results = runAll({ target: ROOT, includeSelfOnly: false });
 const verdict = verdictOf(results);
 const L = [];
 L.push("<!-- GENERATED FILE — 改内容请改规范或门，然后运行 node scripts/make-self-assay.mjs -->");

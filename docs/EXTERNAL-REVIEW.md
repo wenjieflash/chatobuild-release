@@ -554,3 +554,147 @@ FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致                   
 ```
 
 **审计绿、固定点红**——这一对正好说明 P4：`selfcheck` 不在 audit 链路里，所以 P1 的过期文件不会被任何门拦下。
+
+## v0.6.5 复核（2026-12-14）
+
+**复核者**：新上下文 agent（blocks-v2-reviewer），非本次改动的作者；人工签核：**待 wenjie**。
+
+### 时间与环境
+
+| 项 | 值 |
+|---|---|
+| 时间 | 2026-12-14（第四轮收尾） |
+| 系统 | macOS 14.5（23F79）· arm64 · node v25.9.0 |
+| 复核时点 | HEAD `f5a0e07`（清单随版本重生成）· tag `v0.6.5` → commit `2571543` |
+| 判定器 | `chatobuild-judge` **0.5.2**（tag `v0.5.2` = HEAD） |
+
+### 依据的规范版本
+
+- law `constitution.v1.yaml#revision` = **0.3.0**；本块 `lawContractRevision: "0.3.0"`
+- 本块版本：0.6.5（package / PROJECT / skill 三处一致）
+
+### 逐条验证（实际命令 + 输出摘要）
+
+#### 1. "身份行免疫"是否成立（第三轮 P2）
+
+在 `/tmp` 复制两份本块（不动原仓库）：A 用真实 judge，B 用一个**改了门源码但版本号不变**的 judge 副本
+（`check-oss.mjs` 末尾追加一行注释；版本仍是 0.5.2，sha256 已从 `fa308fab…` 变为 `8ac9b58b…`）：
+
+```
+$ JUDGE_DIR=<真 judge>       node scripts/make-self-assay.mjs   # /tmp/rel-id-a
+$ JUDGE_DIR=/tmp/judge-mut2  node scripts/make-self-assay.mjs   # /tmp/rel-id-b
+
+A: > 版本 `0.6.5` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条) · judge v0.5.2 (17 个执行器)`
+B: > 版本 `0.6.5` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条) · judge v0.5.2 (17 个执行器)`
+```
+
+**逐字符相同。** 身份行确实不再嵌 judge 的 gates 源码哈希，改为 `judge v<版本> (n 个执行器)`；
+读代码确认 `identityLine()` 先取 `versionLine()` 再把 `gates <hex> (n 个执行器)` 替换掉。
+
+#### 2. `npm run audit` 是否包含 selfcheck
+
+```
+$ node -e "console.log(require('./package.json').scripts.audit)"
+node scripts/judge.mjs audit . && node scripts/make-self-assay.mjs --check
+```
+
+包含。但注意 `&&`：**audit 红的时候 selfcheck 根本不会执行**（下面 P2 会用到这一点）。
+
+#### 3. 由 1 引出的新发现：SELF-ASSAY 判的是 **judge**，不是本块
+
+先对比"同一行判据的计数形状"：
+
+| 来源 | VERSION 行的计数 | 说明 |
+|---|---|---|
+| 本块自己的 audit（`node scripts/judge.mjs audit .`） | `PASS 3 · FAIL 1`（V2 红） | V1/V2/V6/V7 都在判 |
+| 仓库里 / tag 里的 `docs/SELF-ASSAY.md` | `PASS 2 · SKIP 2` | = judge 的形状（V1/V7 因无清单 SKIP） |
+
+代码层原因：
+
+```
+release/scripts/make-self-assay.mjs:16
+const { runAll, verdictOf } = await import(judgeScriptUrl("run-audit.mjs"));
+…
+const results = runAll();                       ← 没有传目标
+
+judge/scripts/run-audit.mjs:23-25
+const TARGET = process.argv[2] && !process.argv[2].startsWith("--")
+  ? (…argv[2]…) : HERE_ROOT;                    ← 默认是 judge 自己的根
+run-audit.mjs:47   const at = s.selfOnly ? HERE_ROOT : TARGET;
+```
+
+`runAll()` 不接受目标参数（只接受 `{cwd}`），而 `TARGET` 在模块加载时就定成 **judge 的根**。
+于是本块生成的 `SELF-ASSAY.md` 里那张表，是**判定器自审**的结果，却写在"本块用自己的规范判定自己"的标题下面。
+这不是小瑕疵：它使本块的"固定点"失去意义——release 自己的红（例如 V2）不会出现在这张表里。
+
+**为什么会这样**：v0.6.5 之前 `make-self-assay` 依赖本地的 `./run-audit.mjs`（拆分时丢在 judge），
+上一轮 P2 修法改成从 judge 取脚本，连带把"审谁"也换成了 judge。
+
+#### 4. SELF-ASSAY 是否被重新生成
+
+```
+$ sed -n 4p docs/SELF-ASSAY.md
+> 版本 `0.6.4` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条) · judge v0.5.1 (17 个执行器)`
+
+$ git show v0.6.5:docs/SELF-ASSAY.md | sed -n 4p
+> 版本 `0.6.4` · … · judge v0.5.1 (17 个执行器)        ← tag 里也是 0.6.4
+
+$ node scripts/make-self-assay.mjs --check
+FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致     EXIT=1
+```
+
+**没重新生成**：工作区与 tag `v0.6.5` 里都是 `版本 0.6.4 / judge v0.5.1`。
+原因是第 2 节那条 `&&`：上一轮记录落地前 audit 一直红，`selfcheck` 从未被执行；
+版本 bump 到 0.6.5 之后也没有手工重生成。
+
+#### 5. 版本 / tag / 清单 / 版本门
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS V1（三指纹与发布清单一致）· FAIL V2（缺本节）· PASS V6（有 tag v0.6.5）· PASS V7（清单=0.6.5）
+EXIT=1
+$ git ls-tree -r v0.6.5 --name-only | wc -l        → 20
+$ diff <tag 路径排序> <清单路径排序>                → 完全一致（20 vs 20）
+```
+
+三处版本 0.6.5、清单 0.6.5、tag `v0.6.5` 存在；tag 内清单是 0.6.4（自指模式）。
+
+### 发现的问题
+
+| 编号 | 严重度 | 问题 |
+|---|---|---|
+| **P1** | **中（偏高）** | `SELF-ASSAY.md` 判的是 **judge 块**而不是本块：`make-self-assay` 从 judge 取 `run-audit.mjs`，而它的 `TARGET` 默认 = judge 根且 `runAll()` 不接受目标 → 表里是判定器自审结果。证据：本块 audit 的 VERSION 行是 `PASS 3 · FAIL 1`，文件里是 `PASS 2 · SKIP 2`（judge 形状）。文件里"本块用自己的规范判定自己"这句因此不成立，release 自身的失败也不会出现在该文件里。修法：给 `runAll({ target })` 增加参数并把 `ROOT` 传进去，或在 release 侧按 `judge.mjs audit .` 的命令行方式取结果。 |
+| **P2** | **中** | `docs/SELF-ASSAY.md` 陈旧（`版本 0.6.4 / judge v0.5.1`），工作区与 tag `v0.6.5` 都是；`--check` 实测 exit 1。根因是 `audit = … audit . && … --check` 的 `&&` 短路：audit 红时 selfcheck 永不执行，于是"过期"无人发现；版本 bump 后也没手工重生成。建议把 selfcheck 放在 audit 之前，或用 `;`/分别报告而不是 `&&`。 |
+| **P3** | 低 | tag 内 `release.manifest.json` 是 0.6.4（发布记录在 tag 后提交，自指设计）。第六次出现，建议在发布流程里写明。 |
+
+### 结论
+
+**技术事实：部分成立（两项中等问题）。**
+
+- ✅ 第三轮 P2 真修好：身份行改为 `judge v<版本> (n 个执行器)`，实测"改 judge 门源码但不升版本"身份行逐字符不变。
+- ✅ `npm run audit` 已包含 selfcheck。
+- ✅ 版本三处 0.6.5、清单 0.6.5、tag `v0.6.5` 存在、清单 20 = tag 树 20；V1/V6/V7 绿，只剩 V2。
+- ❌ **但 SELF-ASSAY 判错了对象**（P1）：它记录的是 judge 的自审，却署名为本块的固定点；release 自身的红不会体现在里面。
+- ❌ SELF-ASSAY 仍陈旧且随 tag 出厂，`--check` 红（P2），而 `&&` 的结构让它长期不可见。
+- ⚠️ tag 内清单滞后一版（P3，自指设计）。
+
+**发布批准：不由本记录给出。** 本记录只产证据（OS0 / BOOT-2）；人工签核待 wenjie。
+本节写入后 V2 会转绿，但 `npm run audit` 会随即红在 `selfcheck`——那不是我的记录造成的，
+是 P2 的过期文件终于被执行到了（见下方复跑）。
+
+#### 写入后的复跑（同日）
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS V1 · PASS V2（v0.6.5 有外部复核记录）· PASS V6 · PASS V7        EXIT=0
+
+$ node scripts/judge.mjs audit .                                   VERDICT: PASS
+$ npm run audit
+… VERDICT: PASS …                                                  ← audit 自身 PASS
+FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致              ← selfcheck 红
+AUDIT EXIT=1
+```
+
+这是 `selfcheck` **第一次真正被执行到**：此前 audit 因 V2 红而 `&&` 短路。
+它的结论与 P2 一致——`docs/SELF-ASSAY.md` 停在 0.6.4，需要重生成（`node scripts/make-self-assay.mjs`）。
+重生成时请注意 P1：当前实现生成的是 **judge** 的自审结果，而不是本块的。

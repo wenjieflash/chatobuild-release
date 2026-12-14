@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.6.6] - 2026-12-14
+
+### 修复（外部复核 P1/P2，均为上一轮修复引入或暴露）
+
+- **P1（中偏高）SELF-ASSAY 判的是 judge，不是本块**：`runAll()` 从 judge 导入，
+  而它的 `TARGET` 是模块级常量（读 `process.argv`）——release 调用时拿到的是 judge 的根。
+  于是文件标题"本块用自己的规范判定自己"**不成立**：它的 VERSION 行按 judge 形状统计
+  （`PASS 2 · SKIP 2`），release 自己的红根本不会出现在里面。
+  已改为 `runAll({ target: ROOT, includeSelfOnly: false })`。
+- **P2（中）SELF-ASSAY 又陈旧且 selfcheck 从未被执行**：`npm run audit` 是 `A && B`，
+  判定红时 selfcheck 被短路——这个"过期检测"从来没跑到过。
+  新增 `scripts/audit.mjs`：**两项都跑、不短路**，并打印 `判定 exit=X · 自证 exit=Y`。
+
+### 验证
+
+污染 SELF-ASSAY 后跑 `node scripts/audit.mjs`：
+  `VERDICT: PASS`（判定仍过）+ `FAIL SELF-ASSAY 与当前状态不一致`（自证被抓）+ 总退出码 1
+—— 证明两项都执行了，且失败不会被"判定通过"掩盖。
+
+
 ## [0.6.5] - 2026-12-14
 
 ### 变更
