@@ -12,7 +12,13 @@ v0.6.3 只修好了 `make-manifest`，**另两个脚本仍是坏的**——复�
 - **`make-self-assay.mjs` 缺 `run-audit.mjs`**（P2，高）：它 import 的 `./run-audit.mjs`
   在 judge 块里。改为经 `judgeScriptUrl("run-audit.mjs")` 从 judge 取。
 - **`docs/SELF-ASSAY.md` 停在 0.6.1 且随包出厂**（P3）：它由坏掉的脚本生成，所以从没更新过。
-  本版重新生成到 0.6.4。
+
+### 更正（本版发布前自查，外部复核第三轮指出）
+
+上一稿本条目写了「本版重新生成到 0.6.4」——**那是失实的**：
+写进 CHANGELOG 时 `SELF-ASSAY.md` 仍是 0.6.3，因为我先跑脚本、后升版本，没有回头重跑。
+现已真正更新到 0.6.4，并**把 `--check` 接进 `npm run audit`**（此前 audit 不含 selfcheck，
+所以"过期文件随包出厂"没有任何门会拦——这是 P4 的根因）。
 
 三个脚本现在 `node --check` 全过，且 `make-manifest` / `make-self-assay` 已实跑验证。
 

@@ -415,3 +415,142 @@ $ node scripts/make-self-assay.mjs --check             → EXIT=1（ERR_MODULE_N
 
 即 V2 转绿与 P1/P2 互不影响：门只判"有没有记录"，判不了"工具链是否可用"。
 这正是本块 `CHANGELOG#0.6.3` 想解决的那类问题，只是它被记录缺失掩盖了。
+
+## v0.6.4 复核（2026-12-14）
+
+**复核者**：新上下文 agent（blocks-v2-reviewer），非本次改动的作者；人工签核：**待 wenjie**。
+
+### 时间与环境
+
+| 项 | 值 |
+|---|---|
+| 时间 | 2026-12-14（第三轮，承接 v0.6.3 复核） |
+| 系统 | macOS 14.5（23F79）· arm64 · node v25.9.0 |
+| 复核时点 | HEAD `18692ec`（清单从 tag 重生成）· tag `v0.6.4` → commit `7ac9456` |
+| 判定器 | `chatobuild-judge` 0.5.1（tag `v0.5.1` = HEAD） |
+
+### 依据的规范版本
+
+- law `constitution.v1.yaml#revision` = **0.3.0**；本块 `lawContractRevision: "0.3.0"`
+- 本块版本：0.6.4（`package.json` / `PROJECT.yaml` / `skills/chatobuild-release/skill.yaml` 三处一致）
+
+### 逐条验证（实际命令 + 输出摘要）
+
+#### 1. 三个脚本的语法（v0.6.3 的 P1）
+
+```
+$ for f in scripts/*.mjs; do node --check "$f" >/dev/null 2>&1; echo "$f EXIT=$?"; done
+scripts/judge.mjs EXIT=0
+scripts/lib-resolve.mjs EXIT=0
+scripts/make-manifest.mjs EXIT=0
+scripts/make-self-assay.mjs EXIT=0
+scripts/publish.mjs EXIT=0          ← v0.6.3 时是 SyntaxError
+tag 树（git archive v0.6.4）同样 5/5 全 0
+```
+
+**真修好**：`{ parse: parseYaml }` 已改回合法的属性重命名，不再有 `as`。坏文件也不再进 tag。
+
+#### 2. `make-manifest` 能否从 tag 复现
+
+在 `/tmp` 克隆并 checkout 到 tag（不动原仓库）：
+
+```
+$ JUDGE_DIR=~/Projects/chatobuild-judge node scripts/make-manifest.mjs
+tag v0.6.4 · tarball fa6c6056095fa640… · files 20 · 渠道 1     EXIT=0
+
+复现 tarball fa6c6056095fa640 vs 记录 fa6c6056095fa640  一致: true
+files 数 20 20                                          逐项一致: true
+identity 一致: true
+```
+
+独立核对：`git ls-tree -r v0.6.4 --name-only | wc -l` = 20，与清单路径集合 `diff` 完全一致。
+
+#### 3. `make-self-assay` 能否真跑 + `SELF-ASSAY` 是否更新（v0.6.3 的 P2/P3）
+
+```
+# 在 /tmp 克隆里真跑（写入 clone，不动原仓库）
+$ JUDGE_DIR=~/Projects/chatobuild-judge node scripts/make-self-assay.mjs
+docs/SELF-ASSAY.md 已生成 · VERDICT: FAIL      EXIT=0
+→ 生成文件写的是 `版本 0.6.4`（脚本本身能跑）
+```
+
+**但仓库里（以及 tag `v0.6.4` 里）的 `docs/SELF-ASSAY.md` 仍是：**
+
+```
+> 版本 `0.6.3` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条) · gates d0d6f91f1dfe (16 个执行器)`
+$ git show v0.6.4:docs/SELF-ASSAY.md | sed -n 4p  → 版本 0.6.3
+```
+
+且它的自检是红的：
+
+```
+$ node scripts/make-self-assay.mjs --check
+FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致
+EXIT=1
+```
+
+**P2 真修好（脚本能跑），P3 没修好**：文件停留在 0.6.3 并被一起打进 tag；
+`CHANGELOG#0.6.4` 写的"本版重新生成到 0.6.4"与事实不符。见 P1。
+
+顺带一个设计观察：`SELF-ASSAY` 里的"法规身份"取自 judge 的 `law-version.mjs`（`versionLine()`），
+其 `gates` 是 **judge 的** 门指纹（`d0d6f91f1dfe` vs 当前 `69cbe99f942f`）。所以 **judge 每升一版，本块的固定点就过期**——
+即使本块自身没变。这让"固定点"在跨块依赖下不稳（P2，低）。
+
+#### 4. 全量审计
+
+```
+$ node scripts/judge.mjs audit .
+FAIL  版本递增（V1）   PASS 3 · FAIL 1
+      FAIL V2 v0.6.4 已发布但无外部复核记录
+VERDICT: FAIL（VERSION）        ← 只红 V2
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS V1（三指纹与发布清单一致）· FAIL V2 · PASS V6（有 tag v0.6.4）· PASS V7（清单=0.6.4）
+```
+
+#### 5. 版本 / tag / 清单 / 跨块
+
+| 位置 | 值 |
+|---|---|
+| package / PROJECT / skill / manifest | 0.6.4（四处一致） |
+| tag | `v0.6.4` → `7ac9456` |
+| 清单 files | 20 = tag 树 20（路径集合完全一致） |
+| tag 内清单 | 0.6.3（发布记录在 tag 后提交，自指设计） |
+
+跨块：law 0.15.0（tag `v0.15.0`）、judge 0.5.1（tag `v0.5.1` = HEAD）、release 0.6.4（tag `v0.6.4`），
+三块版本号与 tag 均一致；本块没有除 SELF-ASSAY 之外的新自违。
+
+### 发现的问题
+
+| 编号 | 严重度 | 问题 |
+|---|---|---|
+| **P1** | **中** | `docs/SELF-ASSAY.md` 仍是 **0.6.3**（工作区与 tag `v0.6.4` 都是），而 `CHANGELOG#0.6.4` 声称"本版重新生成到 0.6.4"；`npm run selfcheck`（`make-self-assay --check`）实测 exit 1。脚本修好了，但产物没重新生成就被 bump 了版本——**声明 ≠ 事实**，且过期文件随 tag 出厂。 |
+| **P2** | 低 | `SELF-ASSAY` 的"法规身份"嵌的是 **judge 的** `gates` 指纹（经共享库 `law-version.mjs`）。judge 每升一版本块的固定点就过期（实测 `d0d6f91f1dfe` → `69cbe99f942f`）。建议要么改记依赖版本号而非指纹，要么把"judge 升级也会使本文件过期"写明。 |
+| **P3** | 低 | tag 内 `release.manifest.json` 是 0.6.3（发布记录在 tag 后提交）。与 law 同构、第四次出现；建议在发布流程里一句话说明。 |
+| **P4** | 低 | `npm run audit` 不包含 `selfcheck`（`make-self-assay --check`），所以 SELF-ASSAY 过期不会被任何门发现——这正是 P1 能悄悄发生的原因。建议把 `--check` 纳入 audit（或在 audit 里显式声明"不在链路内"）。 |
+
+### 结论
+
+**技术事实：大部分成立，一处声明失实。**
+
+- ✅ v0.6.3 的 P1 真修好：5 个脚本 `node --check` 全 0，坏文件不再进 tag。
+- ✅ v0.6.3 的 P2 真修好：`make-self-assay` 能执行（clone 里生成成功，版本行正确写出 0.6.4）。
+- ✅ `make-manifest` 从 tag `v0.6.4` 精确复现：tarball sha / 20 个文件 / lawIdentity 全一致。
+- ✅ `judge.mjs audit .` 只红 V2；V1/V6/V7 绿；四处版本号与 tag 一致。
+- ❌ v0.6.3 的 P3 **未修好**：`SELF-ASSAY.md` 仍停在 0.6.3 并随 tag 出厂，自检红，
+  而 CHANGELOG 声称已更新到 0.6.4（P1）。根因是 audit 不含 `selfcheck`（P4）。
+- ⚠️ 固定点依赖 judge 指纹（P2）；tag 内清单滞后（P3）。
+
+**发布批准：不由本记录给出。** 本记录只产证据（OS0 / BOOT-2）；人工签核待 wenjie。
+本节写入后 V2 转绿只说明"记录存在"；P1 那份过期文件仍在 tag 里。
+
+#### 写入后的复跑（同日）
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS V1 · PASS V2（v0.6.4 有外部复核记录）· PASS V6 · PASS V7           EXIT=0
+$ node scripts/judge.mjs audit .                                        VERDICT: PASS
+$ node scripts/make-self-assay.mjs --check
+FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致                   EXIT=1
+```
+
+**审计绿、固定点红**——这一对正好说明 P4：`selfcheck` 不在 audit 链路里，所以 P1 的过期文件不会被任何门拦下。

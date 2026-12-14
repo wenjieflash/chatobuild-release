@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — 改内容请改规范或门，然后运行 node scripts/make-self-assay.mjs -->
 # 自我判定（固定点）
 
-> 版本 `0.6.3` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条) · gates d0d6f91f1dfe (16 个执行器)`
+> 版本 `0.6.4` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条) · gates 7496c3432f33 (16 个执行器)`
 
 ## 这份文件是什么
 
