@@ -698,3 +698,128 @@ AUDIT EXIT=1
 这是 `selfcheck` **第一次真正被执行到**：此前 audit 因 V2 红而 `&&` 短路。
 它的结论与 P2 一致——`docs/SELF-ASSAY.md` 停在 0.6.4，需要重生成（`node scripts/make-self-assay.mjs`）。
 重生成时请注意 P1：当前实现生成的是 **judge** 的自审结果，而不是本块的。
+
+## v0.6.6 复核（2026-12-14）
+
+**复核者**：新上下文 agent（blocks-v2-reviewer），非本次改动的作者；人工签核：**待 wenjie**。
+
+### 时间与环境
+
+| 项 | 值 |
+|---|---|
+| 时间 | 2026-12-14（第五轮，收尾） |
+| 系统 | macOS 14.5（23F79）· arm64 · node v25.9.0 |
+| 复核时点 | HEAD `4f148e0`（清单随版本重生成）· tag `v0.6.6` → commit `eef2c6a` |
+| 判定器 | `chatobuild-judge` **0.5.3**（tag `v0.5.3` = HEAD） |
+
+### 依据的规范版本
+
+- law `constitution.v1.yaml#revision` = **0.3.0**；本块 `lawContractRevision: "0.3.0"`
+- 本块版本：0.6.6（package / PROJECT / skill 三处一致）
+
+### 逐条验证（实际命令 + 输出摘要）
+
+#### 1. SELF-ASSAY 现在记录的是不是**本块自己**的结论（上一轮 P1）
+
+先看文件：`版本 0.6.6`，表里只有 8 个非 selfOnly 步骤（`FIXTURE / GATE / LIMITS / SELFTEST` 已消失）。
+
+再把 `node scripts/judge.mjs audit .` 的输出与 `docs/SELF-ASSAY.md` 的表格**逐行核对**：
+
+| 步 | `judge.mjs audit .` 输出 | `SELF-ASSAY.md` 表格 | 一致 |
+|---|---|---|---|
+| BOOT | PASS 1 | PASS 1 | ✅ |
+| OSS | PASS 16 | PASS 16 | ✅ |
+| CH | PASS 6 | PASS 6 | ✅ |
+| AUTH | PASS 4 | PASS 4 | ✅ |
+| COMPAT | PASS 1 | PASS 1 | ✅ |
+| COVERAGE | PASS 3 · SKIP 1 | PASS 3 · SKIP 1 | ✅ |
+| SINGLESRC | PASS 0 · SKIP 1 | PASS 0 · SKIP 1 | ✅ |
+| VERSION | **FAIL** · PASS 3 · FAIL 1 | **FAIL** · PASS 3 · FAIL 1 | ✅ |
+| （FIXTURE / GATE / LIMITS / SELFTEST） | 出现在 CLI 输出里 | **不在表中**（selfOnly 已排除） | ✅ 预期 |
+
+**VERDICT: FAIL 也与本块当前 audit 一致**（V2 未过）。对比上一轮：那时表里是 `PASS 2 · SKIP 2`（judge 形状）+
+`VERDICT: PASS` —— P1 真修好了，现在记录的确实是 release 自己的结论。
+
+#### 2. `scripts/audit.mjs` 是否真的不短路（上一轮 P2）
+
+读代码：两次 `run()` 顺序执行、各自打印输出，最后 `process.exit(a === 0 && b === 0 ? 0 : 1)`——
+**不是 `a && b` 的 shell 短路**。`npm run audit` 已指向 `node scripts/audit.mjs`。
+
+行为验证（在 `/tmp` 副本里做，不污染本仓库）：先伪造一份 v0.6.6 的复核记录让判定转绿，
+再把 `docs/SELF-ASSAY.md` 追加一行"污染"，然后跑 `node scripts/audit.mjs`：
+
+```
+$ JUDGE_DIR=~/Projects/chatobuild-judge node scripts/audit.mjs
+VERDICT: PASS                                       ← 判定跑了且通过
+FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致  ← 自证也跑了且失败
+审计汇总：判定 exit=0 · 自证一致性 exit=1
+TOTAL EXIT=1
+```
+
+**与 `CHANGELOG#0.6.6` 的验证声明一致**：判定通过没有掩盖自证失败，两项都执行，总退出码 1。
+
+顺带（正面）：副本里没有同级 judge 时，`audit.mjs` 的前置直接 `FAIL 前置 找不到判定器块`（fail-closed），
+不会拿"没跑"冒充"通过"。
+
+#### 3. 版本 / 清单 / tag / 版本门
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS V1（三指纹与发布清单一致）· FAIL V2（缺本节）· PASS V6（有 tag v0.6.6）· PASS V7（清单=0.6.6）
+EXIT=1
+
+package 0.6.6 · PROJECT.yaml 0.6.6 · skill.yaml 0.6.6 · manifest 0.6.6 (tag v0.6.6) · files 21
+$ git ls-tree -r v0.6.6 --name-only | wc -l   → 21
+$ diff <tag 路径排序> <清单路径排序>           → 完全一致（21 vs 21）
+```
+
+清单里包含新增的 `scripts/audit.mjs` 与 `docs/SELF-ASSAY.md`；tag 内清单是 0.6.5（自指模式）。
+`git show v0.6.6:docs/SELF-ASSAY.md` 的版本行是 `0.6.6`，说明这次**确实重新生成并提交了**（上一轮是 0.6.4）。
+
+#### 4. CHANGELOG 与注释的声明核对
+
+| 声明（`CHANGELOG#0.6.6`） | 实测 | 结论 |
+|---|---|---|
+| 根因是 `TARGET` 为模块级常量、release 拿到 judge 根 | 代码与行为均符合 | ✅ |
+| 已改为 `runAll({ target: ROOT, includeSelfOnly: false })` | `make-self-assay.mjs:27` 实测如此 | ✅ |
+| `audit.mjs` 两项都跑、不短路、打印 `判定 exit=X · 自证 exit=Y` | 副本实验输出正是这一行 | ✅ |
+| 污染后：判定 PASS + 自证 FAIL + 总退出码 1 | 副本实测完全一致 | ✅ |
+
+本轮 CHANGELOG 未声称"SELF-ASSAY 已是最新"或"审计全绿"，因此没有把未完成事实写成已完成。
+
+### 发现的问题
+
+| 编号 | 严重度 | 问题 |
+|---|---|---|
+| **P1** | 中低 | **固定点与复核记录互相触发过期**：`SELF-ASSAY` 记录的是"含 V2 的判定结论"，而 V2 恰好在外部复核记录落地的那一刻翻绿。于是：复核前文件写 `VERDICT: FAIL`（自洽，`--check` 实测 PASS）；本节写入后文件立刻过期（`--check` 会红，`audit.mjs` 汇总 `判定 exit=0 · 自证 exit=1`）。也就是说，**发布之后必须"再重生成一次 SELF-ASSAY 并提交"**，否则 `npm run audit` 永远红。建议：要么在发布流程里明确"复核记录 → 重生成 SELF-ASSAY → 提交"（与 manifest 同批的后置提交），要么让 SELF-ASSAY 不记录 V2（或记成 `复核在发布后`）。 |
+| **P2** | 低 | tag 内 `release.manifest.json` 是 0.6.5（发布记录在 tag 后提交，自指设计）。第七次出现；建议写进发布流程说明。 |
+
+### 结论
+
+**技术事实：成立。**
+
+- ✅ 上一轮 P1 真修好：SELF-ASSAY 的 8 行与本块 `judge.mjs audit .` 的非 selfOnly 行**逐行一致**，
+  VERSION 行是 `PASS 3 · FAIL 1`（本块形状），`VERDICT: FAIL` 与本块当前状态一致，selfOnly 步骤已排除。
+- ✅ 上一轮 P2 真修好：`audit.mjs` 两项都跑、不短路；副本实验复现了 `判定 exit=0 · 自证 exit=1`、总退出码 1。
+- ✅ 版本三处 0.6.6 + 清单 0.6.6（21 = tag 树 21）+ tag `v0.6.6` 存在；V1/V6/V7 绿，只剩 V2。
+- ✅ `CHANGELOG#0.6.6` 四条声明逐条核对成立，未发现新的"声明 ≠ 事实"。
+- ⚠️ 但由此暴露一个**流程级**问题（P1）：复核记录落地后 SELF-ASSAY 必然过期，需要一次后置重生成；
+  tag 里那份 `VERDICT: FAIL` 是如实的（tag 时刻就该是 FAIL），不是自违。
+
+**发布批准：不由本记录给出。** 本记录只产证据（OS0 / BOOT-2）；人工签核待 wenjie。
+
+#### 写入后的复跑（同日）——P1 的实证
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS V1 · PASS V2（v0.6.6 有外部复核记录）· PASS V6 · PASS V7           EXIT=0
+
+$ node scripts/audit.mjs
+… VERDICT: PASS …                                    ← 判定全绿（V2 已过）
+FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致  ← 自证红
+审计汇总：判定 exit=0 · 自证一致性 exit=1            AUDIT EXIT=1
+```
+
+这正是 P1：`SELF-ASSAY.md` 里记的是复核前的结论（VERSION: FAIL），记录一落地它就过期。
+要收尾，需要在**复核记录之后**再跑一次 `node scripts/make-self-assay.mjs` 并把结果作为后置发布记录提交
+（与 `release.manifest.json` 同一批）。这不是我这一侧能做的（只允许写复核文件）。
