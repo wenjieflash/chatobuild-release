@@ -19,8 +19,14 @@ judge 升到 0.5.7 后这行过期 → `make-self-assay --check` 失败 → `npm
 ```
 判定器版本不再进门禁；若要追溯，写在发布记录里。
 
-### 验证
-`node scripts/audit.mjs` → `判定 exit=0 · 自证一致性 exit=0`
+### 验证（更正：原写"判定 exit=0"，本体上不成立）
+
+本版本未打 tag，`check-version` 会 `FAIL V6 缺 tag v0.6.7`，因此：
+```
+node scripts/audit.mjs  →  判定 exit=1（仅因 V6 待 tag）· 自证一致性 exit=0
+```
+原稿写「判定 exit=0 · 自证一致性 exit=0」是 0.6.6 那时跑的结果，不是这个提交的。
+（tag 之后应两队都 0；此处按外部复核 P1 如实改写。）
 
 
 ## [0.6.6] - 2026-12-14

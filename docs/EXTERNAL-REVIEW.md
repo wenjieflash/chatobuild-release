@@ -823,3 +823,114 @@ FAIL  SELF-ASSAY  docs/SELF-ASSAY.md 与当前状态不一致  ← 自证红
 这正是 P1：`SELF-ASSAY.md` 里记的是复核前的结论（VERSION: FAIL），记录一落地它就过期。
 要收尾，需要在**复核记录之后**再跑一次 `node scripts/make-self-assay.mjs` 并把结果作为后置发布记录提交
 （与 `release.manifest.json` 同一批）。这不是我这一侧能做的（只允许写复核文件）。
+
+## v0.6.7 复核（2026-12-14）
+
+> **顺序说明**：本节写于 `v0.6.7` **尚未打 tag** 时（按 S4：复核 → tag → 清单）。
+> 本记录针对提交 `99d548b` 的内容。
+
+**复核者**：新上下文 agent（blocks-v2-reviewer），非本次改动的作者；人工签核：**待 wenjie**。
+
+### 时间与环境
+
+| 项 | 值 |
+|---|---|
+| 时间 | 2026-12-14（第十二轮） |
+| 系统 | macOS 14.5（23F79）· arm64 · node v25.9.0 |
+| 复核时点 | HEAD `99d548b` · `package.json` = **0.6.7** · 最新 tag = `v0.6.6`（v0.6.7 未 tag） |
+| 判定器 | `chatobuild-judge` 0.5.7（19 个门） |
+
+### 依据的规范版本
+
+- law `constitution.v1.yaml#revision` = **0.3.0**；本块 `lawContractRevision: "0.3.0"`
+- 本版性质：自证的身份行不再记 judge 版本/门指纹
+
+### 逐条验证（实际命令 + 输出摘要）
+
+#### 1. 语法（上一轮你报的"python 写坏换行"是否真修好）
+
+```
+$ for f in scripts/*.mjs; do node --check "$f" >/dev/null 2>&1; echo "$f EXIT=$?"; done
+scripts/audit.mjs 0 · judge.mjs 0 · lib-resolve.mjs 0 · make-manifest.mjs 0 · make-self-assay.mjs 0 · publish.mjs 0
+```
+
+`make-self-assay.mjs` 确实能解析；`identityLine()` 的实现是 `versionLine()` 去掉 `" · gates … (n 个执行器)"` 一段。
+
+#### 2. 版本门（未 tag 的预期形态）
+
+```
+$ node ../chatobuild-judge/scripts/check-version.mjs .
+PASS  V1  正在准备 0.6.7（上一版 0.6.6）：差异属预期
+PASS  V2  正在准备 0.6.7（上一版 0.6.6）：复核在发布后进行
+FAIL  V6  声明 published 但缺 tag v0.6.7（未打 tag 就宣称该版可用）
+PASS  V7  正在准备 0.6.7，清单记录的是最近发布 0.6.6
+EXIT=1
+```
+
+V1/V2/V7 PASS + V6 FAIL（S3 形态），与你的描述一致。三处版本均 0.6.7（package/PROJECT/skill）。
+
+```
+$ node scripts/audit.mjs
+PASS  SELF-ASSAY  自我判定记录与当前状态一致（VERDICT: FAIL）
+审计汇总：判定 exit=1 · 自证一致性 exit=0        EXIT=1     ← 判定红只因 V6；自证是绿的
+```
+
+#### 3. 关键验证：去掉 judge 版本后，judge 升版还会不会让自证过期
+
+在 `/tmp` 复制三份 release（**删掉 `docs/SELF-ASSAY.md` 后重新生成**），配三种 judge：
+
+| 运行 | judge | 生成的身份行 | 生成的整份文件（与 base 逐字节比较） |
+|---|---|---|---|
+| base | 真 judge（0.5.7） | `law 0.3.0 · rules 52dadbe896b3 (0 条)` | — |
+| bump1 | judge 副本，`version` 改 **0.5.8** | 同 base | **逐字节相同** |
+| bump2 | judge 副本，版本 0.5.8 **且**给 `check-oss.mjs` 加一行注释（改 gates 指纹） | 同 base | **逐字节相同** |
+
+`judge` 的版本号与门源码指纹都不再进入生成内容——**你这条修复成立**：与 release 无关的 judge 升级不会再让自证过期。
+（我改的是 `/tmp` 里的副本，没动真 judge。）
+
+#### 4. 新发现：删掉 SELF-ASSAY 再生成时，第一次生成的结果与"当前状态"不一致
+
+生成的内容里那行 `STALEV`（judge 的 `check-stale-version`，会读 `docs/SELF-ASSAY.md` 自己的版本行）：
+
+```
+# 文件不存在时生成（我刚删过）
+| `STALEV` | 版本字面量陈旧… | PASS | PASS 0 · SKIP 2 |      ← 它当时看不到自己
+# 文件已存在时（仓库里已提交的是这一份）
+| `STALEV` | 版本字面量陈旧… | PASS | PASS 1 · SKIP 1 |
+```
+
+所以"删了 SELF-ASSAY 之后跑一次 `make-self-assay`"会得到一个**立刻过不了 `--check`** 的文件；
+必须再跑一次才稳定（我实测第二次生成与仓库已提交的逐字节一致、`--check` PASS）。
+日常流程（文件一直在、只是重生成）不受影响。
+
+#### 5. CHANGELOG 声明核对
+
+| 声明（`CHANGELOG#0.6.7`） | 实测 | 结论 |
+|---|---|---|
+| 改前身份行含 "judge v0.5.3 (17 个执行器)"，改后只记 law | `sed -n 4p docs/SELF-ASSAY.md` 现为 `版本 0.6.7 · 法规身份 law 0.3.0 · rules 52dadbe896b3 (0 条)` | ✅ |
+| 缺陷来源是 judge 升版 | 上一轮我实测过：`judge v0.5.3` 与 `v0.5.7` 不一致导致 `--check` 红 | ✅ |
+| "验证：`node scripts/audit.mjs` → `判定 exit=0 · 自证一致性 exit=0`" | **实测 `判定 exit=1`**（V6 缺 tag），自证 exit=0 | ❌ **与当前提交不符**（见 P1） |
+
+### 发现的问题
+
+| 编号 | 严重度 | 问题 |
+|---|---|---|
+| **P1** | **中低** | `CHANGELOG#0.6.7` 的"验证"写成 `判定 exit=0`，但在这个提交（0.6.7 未 tag）上实测是 `判定 exit=1`（V6）。那句大概是在**版本还是 0.6.6 时**跑出来的。建议改成"自证一致性 exit=0；（判定 exit=1 仅因 V6 待 tag，tag 后应为 0）"，或打 tag 后再复跑并写实际值。这与上一轮 law 的"八门全过"是同一类失实。 |
+| **P2** | 低 | `make-self-assay.mjs` 的注释块里有**自相矛盾的一段**：旧注释写"改为记录 judge 的**版本号**：人可读、语义稳定…"，紧接着新注释写"不记 judge 的版本号/gates 哈希"。旧那几行是上一版留下的，建议删掉（代码行为按新注释）。 |
+| **P3** | 低 | `identityLine()` 用 `replace(/ · gates [0-9a-f]+ \(\d+ 个执行器\)/, "")` 从 `versionLine()` 抠字符串——**格式一改就会静默失配**（比如字段换名、加字段），那时 gates 指纹又回到身份行、过期问题复现。建议改成按字段拆（取 `law`/`rules` 两段）或让 `law-version.mjs` 直接导出结构化身份。 |
+| **P4** | 低 | 见 §4：SELF-ASSAY 不存在时的**首次生成不稳定**（`STALEV` 行 `SKIP 2` vs `PASS 1·SKIP 1`）。建议从生成时的 audit 里排除 STALEV，或在文档里注明"删了要生成两次"。 |
+
+### 结论
+
+**技术事实：成立（一条 CHANGELOG 失实除外）。**
+
+- ✅ `node --check scripts/make-self-assay.mjs` 通过（6 个脚本全 0），上一轮的 Python 事故没留下语法问题。
+- ✅ `check-version`：V1/V2/V7 PASS、V6 FAIL（未 tag，预期）；三处版本 0.6.7。
+- ✅ **judge 升版不再让自证过期**：judge 0.5.7 / 0.5.8 / 0.5.8+改门源码 三种情况下生成的 SELF-ASSAY **逐字节相同**。
+- ✅ `audit.mjs` 里自证一致性 exit=0（自证与当前状态一致）。
+- ❌ P1：CHANGELOG 的"验证"数字与这个提交的事实不符（判定实为 exit=1）。
+- ⚠️ P2/P3/P4 是低优先级的清洁度/健壮性问题。
+
+**发布批准：不由本记录给出。** 本记录只产证据（OS0 / BOOT-2）；人工签核待 wenjie。
+tag 之后记得重生成 `docs/SELF-ASSAY.md`（VERDICT 会从 FAIL 变 PASS）与 `release.manifest.json`，
+再提交——那是 tag 后的发布记录，`run-audit` 应在此时转 0。
