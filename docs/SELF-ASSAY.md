@@ -20,10 +20,10 @@
 | `COMPAT` | 契约级兼容（V5） | PASS | PASS 1 |
 | `COVERAGE` | 判据覆盖（JD8） | PASS | PASS 3 · SKIP 1 |
 | `SINGLESRC` | 单一来源 | PASS | PASS 0 · SKIP 1 |
-| `VERSION` | 版本递增（V1） | FAIL | PASS 3 · FAIL 1 |
+| `VERSION` | 版本递增（V1） | PASS | PASS 4 |
 | `STALEV` | 版本字面量陈旧（自称当前版本必须等于当前版本） | PASS | PASS 1 · SKIP 1 |
 
-**VERDICT: FAIL**
+**VERDICT: PASS**
 
 ## 外部复核者怎么用
 
