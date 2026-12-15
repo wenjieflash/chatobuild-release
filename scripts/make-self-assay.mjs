@@ -33,14 +33,13 @@ L.push("# 自我判定（固定点）", "");
 // 那是判据自身的内容指纹——judge 每加一道门它就变，导致本块 SELF-ASSAY 无谓过期
 // （外部复核 P2 指出：judge 升版即过期）。改为记录 judge 的**版本号**：
 // 人可读、语义稳定，且同样能回答"这份自证是被哪一版判定器产出的"。
+// 身份行只记 **law 的身份**（revision + 规则哈希）。
+// 不记 judge 的版本号/gates 哈希——那是判定器自身的指纹，judge 每升一版它就变，
+// 于是本块的自证会在"与 release 无关的升级"后无谓过期（外部复核第 11 轮指出：release 因此变红）。
+// 判定器版本若需追溯，写在发布记录里，不进这道门。
 function identityLine() {
   const base = versionLine();   // "law X · rules H (n 条) · gates H (m 个执行器)"
-  let judgeVer = "unknown";
-  try {
-    const scriptsDir = join(libDir(), "..");   // .../chatobuild-judge/scripts
-    judgeVer = JSON.parse(readFileSync(join(scriptsDir, "..", "package.json"), "utf8")).version;
-  } catch { /* 缺 judge 清单则 unknown */ }
-  return base.replace(/gates [0-9a-f]+ \((\d+) 个执行器\)/, `judge v${judgeVer} ($1 个执行器)`);
+  return base.replace(/ · gates [0-9a-f]+ \(\d+ 个执行器\)/, "");
 }
 L.push(`> 版本 \`${pkg.version}\` · 法规身份 \`${identityLine()}\``, "");
 L.push("## 这份文件是什么", "");

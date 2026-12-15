@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.6.7] - 2026-12-14
+
+### 修复
+
+**自证会因"与 release 无关的 judge 升版"而过期**（外部复核第 11 轮发现：release 因此变红）。
+
+`docs/SELF-ASSAY.md` 的身份行里嵌了 judge 的**版本号**（此前嵌 gates 源码哈希，更糟）：
+```
+> 版本 `0.6.6` · 法规身份 `law 0.3.0 · rules 52dad… · judge v0.5.3 (17 个执行器)`
+```
+judge 升到 0.5.7 后这行过期 → `make-self-assay --check` 失败 → `npm run audit` 退出码 1，
+即使 release 本身什么都没改。
+
+**改为只记 law 的身份**（revision + 规则哈希），去掉 judge 版本与 gates 指纹：
+```
+> 版本 `0.6.7` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条)`
+```
+判定器版本不再进门禁；若要追溯，写在发布记录里。
+
+### 验证
+`node scripts/audit.mjs` → `判定 exit=0 · 自证一致性 exit=0`
+
+
 ## [0.6.6] - 2026-12-14
 
 ### 修复（外部复核 P1/P2，均为上一轮修复引入或暴露）

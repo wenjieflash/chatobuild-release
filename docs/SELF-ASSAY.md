@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — 改内容请改规范或门，然后运行 node scripts/make-self-assay.mjs -->
 # 自我判定（固定点）
 
-> 版本 `0.6.6` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条) · judge v0.5.3 (17 个执行器)`
+> 版本 `0.6.7` · 法规身份 `law 0.3.0 · rules 52dadbe896b3 (0 条)`
 
 ## 这份文件是什么
 
@@ -20,9 +20,10 @@
 | `COMPAT` | 契约级兼容（V5） | PASS | PASS 1 |
 | `COVERAGE` | 判据覆盖（JD8） | PASS | PASS 3 · SKIP 1 |
 | `SINGLESRC` | 单一来源 | PASS | PASS 0 · SKIP 1 |
-| `VERSION` | 版本递增（V1） | PASS | PASS 4 |
+| `VERSION` | 版本递增（V1） | FAIL | PASS 3 · FAIL 1 |
+| `STALEV` | 版本字面量陈旧（自称当前版本必须等于当前版本） | PASS | PASS 1 · SKIP 1 |
 
-**VERDICT: PASS**
+**VERDICT: FAIL**
 
 ## 外部复核者怎么用
 
